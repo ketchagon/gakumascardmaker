@@ -7,7 +7,7 @@
     <g mask="url(#hole)"><path d="M0 0H300V300H0z" fill="#9390b5"/><path d="M40.5 5H259.5L215 31H85zM46 269H254L216.5 295H83.5zM5 70L31 85V134L5 119zM5 200L31 215V264L5 249zM295 70L269 85V134L295 119zM295 200L269 215V264L295 249z" fill="#837fa3"/></g>
     <path d="M43 30.5H257a12 12 0 0 1 12 12V257.5a12 12 0 0 1-12 12H43a12 12 0 0 1-12-12V42.5a12 12 0 0 1 12-12z" fill="none" stroke="#eef1f6" stroke-width="2"/>
     <circle cx="150" cy="294" r="36.7" fill="#2f3030"/>
-    <path d="M137.5 268H162.5M150 268V290.5" fill="none" stroke="#a3abac" stroke-width="4.6" stroke-linejoin="round"/>
+    <path d="M140.3 265.9H161.3M150.8 265.9V288.6" fill="none" stroke="#b3bbbb" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
   <rect x="2.5" y="2.5" width="295" height="295" rx="25.5" fill="none" stroke="#545b6c" stroke-width="5"/>
 </svg>

@@ -8,7 +8,7 @@
     <g mask="url(#hole)"><path d="M0 0H300V300H0z" fill="url(#g)"/></g>
     <path d="M15.5 150a134.5 134.5 0 1 0 269 0a134.5 134.5 0 1 0 -269 0z" fill="none" stroke="#fff" stroke-width="3"/>
     <circle cx="150" cy="294" r="36.7" fill="#f4f9fa"/>
-    <path d="M137.5 290.5V268L150.3 284.5L163 268V290.5" fill="none" stroke="#c2c8cc" stroke-width="4.6" stroke-linejoin="round"/>
+    <path d="M138 289.5L144.7 266.6L151.4 285.8L158.4 266.6L165 289.5" fill="none" stroke="#c0c8c9" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
   <rect x="2.5" y="2.5" width="295" height="295" rx="25.5" fill="none" stroke="#545b6c" stroke-width="5"/>
 </svg>
