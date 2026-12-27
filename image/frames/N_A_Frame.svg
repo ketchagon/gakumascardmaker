@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1200" viewBox="0 0 300 300">
+  <defs>
+    <linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="232" y2="324"><stop offset="0.05" stop-color="#e2d8c6"/><stop offset="0.31" stop-color="#ece4da"/><stop offset="0.5" stop-color="#f3ece7"/><stop offset="0.62" stop-color="#eee7df"/><stop offset="0.785" stop-color="#e6ddcf"/><stop offset="1" stop-color="#e1d6c4"/></linearGradient>
+    <clipPath id="body"><rect x="1" y="1" width="298" height="298" rx="27"/></clipPath>
+    <mask id="hole"><path d="M0 0H300V300H0z" fill="#fff"/><path d="M150 7L277.5 64V236L150 293L22.5 236V64z" fill="#000"/></mask>
+  </defs>
+  <g clip-path="url(#body)">
+    <g mask="url(#hole)"><path d="M0 0H300V300H0z" fill="url(#g)"/></g>
+    <path d="M150 7L277.5 64V236L150 293L22.5 236V64z" fill="none" stroke="#fff" stroke-width="3"/>
+    <circle cx="150" cy="294" r="36.7" fill="#f4f9fa"/>
+    <path d="M137.8 290.5L150.3 267L162.8 290.5M141.8 283H158.8" fill="none" stroke="#c2c8cc" stroke-width="4.6" stroke-linejoin="round"/>
+  </g>
+  <rect x="2.5" y="2.5" width="295" height="295" rx="25.5" fill="none" stroke="#545b6c" stroke-width="5"/>
+</svg>

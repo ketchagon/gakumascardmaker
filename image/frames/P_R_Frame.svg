@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1200" viewBox="0 0 300 300">
+  <defs>
+    <linearGradient id="d" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="300" y2="300"><stop offset="0" stop-color="#c3dbff"/><stop offset="0.35" stop-color="#dcecff"/><stop offset="0.7" stop-color="#a8d3e0"/><stop offset="1" stop-color="#b3c3d8"/></linearGradient>
+    <clipPath id="body"><rect x="3" y="3" width="294" height="294" rx="25"/></clipPath>
+    <mask id="hole"><path d="M0 0H300V300H0z" fill="#fff"/><path d="M25 25H275V275H25z" fill="#000"/></mask>
+  </defs>
+  <g mask="url(#hole)">
+    <g clip-path="url(#body)">
+      <path d="M0 0H300V300H0z" fill="url(#d)"/>
+    </g>
+    <path d="M19 19H281V281H19z" fill="#fff"/>
+  </g>
+  <rect x="3" y="3" width="294" height="294" rx="25" fill="none" stroke="#666" stroke-width="6"/>
+</svg>

@@ -1,0 +1,949 @@
+(() => {
+  "use strict";
+
+  const frameOptions = [
+    ["N_A_Frame.svg", "N_Back.png", "N / A"],
+    ["N_M_Frame.svg", "N_Back.png", "N / M"],
+    ["R_A_Frame.svg", "R_Back.png", "R / A"],
+    ["R_M_Frame.svg", "R_Back.png", "R / M"],
+    ["SR_A_Frame.svg", "SR_Back.png", "SR / A"],
+    ["SR_M_Frame.svg", "SR_Back.png", "SR / M"],
+    ["SSR_A_Frame.svg", "SSR_Back.png", "SSR / A"],
+    ["SSR_M_Frame.svg", "SSR_Back.png", "SSR / M"],
+    ["Leg_A_Frame.svg", "SSR_Back.png", "LEG / A"],
+    ["Leg_M_Frame.svg", "SSR_Back.png", "LEG / M"],
+    ["K_A_Frame.svg", "K_Back.png", "K / A"],
+    ["K_M_Frame.svg", "K_Back.png", "K / M"],
+    ["T_Frame.svg", "T_Back.png", "T"],
+  ];
+
+  const pItemOptions = [
+    ["P_R_Frame.svg", "P_Back.svg", "Pアイテム / R"],
+    ["P_SR_Frame.svg", "P_Back.svg", "Pアイテム / SR"],
+    ["P_SSR_Frame.svg", "P_Back.svg", "Pアイテム / SSR"],
+  ];
+
+  const effectNames = [
+    "Genki.png", "TairyokuKaifuku.png", "ShouhiTairyokuGenshou.png",
+    "ShouhiTairyokuSakugen.png", "CardShiyousuTsuika.png", "CardDraw.png",
+    "Card2Bai.png", "TeikaJoutaiMukou.png", "TeikaJoutaiKaifuku.png",
+    "ScoreUP.png", "Percent.png", "NextTurn.png", "ExTurn.png",
+    "Kouinshou.png", "KouinshouZoukaryou.png", "KouinshouKyouka.png",
+    "Yaruki.png", "YarukiZoukaryou.png", "YarukiZoukaryouTsuika.png",
+    "Pride.png", "Kouchou.png", "KouchouZoukaryou.png", "Shuchu.png",
+    "ShuchuZoukaryou.png", "ShuchuKyouka.png", "Zekkouchou.png",
+    "TsuyokiKyouka.png", "Zenryokuchi.png", "ZenryokuchiZoukaryou.png",
+    "ZenryokuKyouka.png", "NetsuiTsuika.png", "NetsuiZouka.png",
+    "HoryuuShiyou.png", "Onzon.png", "Tsuyoki.png", "Zenryoku.png",
+    "Nonbiri.png", "Seichou.png", "CardGenerate.png", "AfterTurn.png",
+    "Saien.png", "Idouji.png", "GenkiZoukaMukou.png",
+    "TairyokuKaifukuMukou.png", "ShouhiTairyokuZouka.png",
+    "ShouhiTairyokuTsuika.png", "ScoreDown.png", "Slump.png", "Fuchou.png",
+    "Kinchou.png", "Fuan.png", "Yowaki.png", "ShishinKotei.png",
+    "TefudaGenshou.png", "Kimagure.png", "CardShiyouFuka.png",
+  ];
+
+  const costOptions = [
+    ["GenkiShouhi.png", 215, "元気"],
+    ["TairyokuShouhiryou.png", 215, "体力"],
+    ["Kouinshou.png", 175, "好印象"],
+    ["Yaruki.png", 175, "やる気"],
+    ["Kouchou.png", 175, "好調"],
+    ["Zekkouchou.png", 175, "絶好調"],
+    ["Shuchu.png", 175, "集中"],
+    ["Zenryokuchi.png", 175, "全力値"],
+  ];
+
+  const MAX_EFFECTS = 5;
+  // y positions from the bottom slot upward, per layout (1-3 / 4 / 5 effects)
+  const effectLayouts = {
+    3: [228, 163, 98],
+    4: [228, 183, 138, 93],
+    5: [228, 193, 158, 123, 88],
+  };
+
+  const state = {
+    effects: ["Genki.png"],
+    effectRenderId: 0,
+    selectedFrame: frameOptions[0],
+    selectedCost: costOptions[0],
+    generatedCanvas: null,
+    resultRows: null, // rows of the shown description image, null for a plain card
+    userImage: null,
+    stock: [],
+    stockSelected: [],
+    stockId: 0,
+    descDraft: "", // description of the card being made, used while no card is selected
+    descActiveId: null, // selected card whose description is being edited
+    pristineKey: "",
+    statusRight: 0,
+  };
+
+  const byId = (id) => document.getElementById(id);
+  const canvasContext = (id) => byId(id).getContext("2d");
+  const asset = {
+    frame: (name) => `./image/frames/${name}`,
+    background: (name) => `./image/backgrounds/${name}`,
+    effect: (name) => `./image/effects/${name}`,
+    overlay: (name) => `./image/overlays/${name}`,
+  };
+
+  const loadImage = (source) =>
+    new Promise((resolve, reject) => {
+      const image = new Image();
+      image.onload = () => resolve(image);
+      image.onerror = reject;
+      image.src = source;
+    });
+
+  async function drawAsset(id, source, x, y, width, height) {
+    const context = canvasContext(id);
+    const image = await loadImage(source);
+    context.clearRect(0, 0, byId(id).width, byId(id).height);
+    context.drawImage(image, x, y, width, height);
+  }
+
+  function renderSelectors() {
+    const frameButtons = (options) => options
+      .map(
+        ([frame, background, label]) => `
+          <button class="frame-button${frame === state.selectedFrame[0] ? " is-active" : ""}"
+            type="button" data-frame="${frame}" data-background="${background}"
+            title="${label}" aria-label="${label}">
+            <img src="${asset.frame(frame)}" alt="" loading="lazy">
+          </button>`,
+      )
+      .join("");
+    byId("frameGrid").innerHTML = frameButtons(frameOptions);
+    byId("pItemGrid").innerHTML = frameButtons(pItemOptions);
+
+    byId("effectGrid").innerHTML = effectNames
+      .map(
+        (name) => `
+          <button class="icon-button" type="button" data-effect="${name}"
+            title="${name.replace(".png", "")}">
+            <img src="${asset.effect(name)}" alt="" loading="lazy">
+          </button>`,
+      )
+      .join("");
+
+    byId("costGrid").innerHTML = costOptions
+      .map(
+        ([name, position, label], index) => `
+          <button class="cost-button${index === 0 ? " is-active" : ""}"
+            type="button" data-cost="${name}" data-position="${position}"
+            title="${label}" aria-label="${label}">
+            <img src="${asset.effect(name)}" alt="" loading="lazy">
+          </button>`,
+      )
+      .join("");
+
+  }
+
+  function renderEffectTray() {
+    byId("effectTray").innerHTML = Array.from({ length: MAX_EFFECTS }, (_, index) => {
+      const name = state.effects[index];
+      if (!name) return `<div class="tray-slot is-empty"><span class="tray-number">${index + 1}</span></div>`;
+      return `<div class="tray-slot">
+          <span class="tray-number">${index + 1}</span>
+          <img src="${asset.effect(name)}" alt="${name.replace(".png", "")}">
+          <button class="tray-remove" type="button" data-remove="${index}" aria-label="${index + 1}番目の効果を外す">×</button>
+        </div>`;
+    }).join("");
+    byId("effectCountLabel").textContent = `${state.effects.length} / ${MAX_EFFECTS}`;
+    byId("effectGrid").classList.toggle("is-full", state.effects.length >= MAX_EFFECTS);
+    document.querySelectorAll(".icon-button").forEach((button) => {
+      const count = state.effects.filter((name) => name === button.dataset.effect).length;
+      button.classList.toggle("is-active", count > 0);
+    });
+  }
+
+  const isPItem = () => state.selectedFrame[0].startsWith("P_");
+
+  // P items have no effects, numbers or cost, so their settings are hidden (values are kept).
+  function updateItemMode() {
+    const pItem = isPItem();
+    byId("editorCanvas").classList.toggle("is-p-item", pItem);
+    byId("effectSection").hidden = pItem;
+    byId("generate").textContent = pItem ? "Pアイテム生成" : "カード生成";
+    ["number", "cost"].forEach((name) => {
+      document.querySelector(`.tab[data-tab="${name}"]`).hidden = pItem;
+    });
+  }
+
+  async function selectFrame(frame, background, button) {
+    state.selectedFrame = [frame, background];
+    updateItemMode();
+    document.querySelectorAll(".frame-button").forEach((element) => {
+      element.classList.toggle("is-active", element === button);
+    });
+    await Promise.all([
+      drawAsset("Background", asset.background(background), 0, 0, 300, 300),
+      drawAsset("Frame", asset.frame(frame), 0, 0, 300, 300),
+      renderPlus(),
+    ]);
+    renderCardImage();
+  }
+
+  async function renderEffects() {
+    renderEffectTray();
+    const renderId = ++state.effectRenderId;
+    const names = [...state.effects];
+    const images = await Promise.all(names.map((name) => loadImage(asset.effect(name))));
+    if (renderId !== state.effectRenderId) return;
+    const layout = effectLayouts[Math.max(3, names.length)];
+    for (let index = 0; index < MAX_EFFECTS; index += 1) {
+      const context = canvasContext(`Effect${index + 1}`);
+      context.clearRect(0, 0, 300, 300);
+      if (images[index]) context.drawImage(images[index], 2, layout[index], 70, 70);
+    }
+  }
+
+  function addEffect(name) {
+    if (state.effects.length >= MAX_EFFECTS) return;
+    state.effects.push(name);
+    renderEffects();
+  }
+
+  function removeEffect(index) {
+    state.effects.splice(index, 1);
+    renderEffects();
+  }
+
+  function clearEffects() {
+    state.effects = [];
+    renderEffects();
+  }
+
+  function renderName() {
+    const context = canvasContext("NameArea");
+    const enabled = byId("name-switch").checked;
+    byId("editorCanvas").classList.toggle("has-name", enabled);
+    byId("nametext").disabled = !enabled;
+    context.clearRect(0, 0, 300, 340);
+    renderDescHeading();
+    if (!enabled) return;
+    context.fillStyle = "#fff";
+    context.fillRect(0, 260, 300, 80);
+    context.fillStyle = "#444e62";
+    context.font = '700 25px "IBM Plex Sans JP", sans-serif';
+    context.textAlign = "center";
+    const suffix = byId("plus-switch").checked ? "+" : "";
+    context.fillText(`${byId("nametext").value}${suffix}`, 150, 330, 274);
+  }
+
+  // Measured against in-game icons (300px canvas): P items carry the plus in the top right corner.
+  const PLUS_POSITIONS = {
+    skill: { x: 232.3, y: 114.5, size: 64 },
+    pItem: { x: 237, y: -1.5, size: 64 },
+  };
+
+  async function renderPlus() {
+    const image = await loadImage(asset.overlay("Plus.png"));
+    const context = canvasContext("Plus");
+    context.clearRect(0, 0, 300, 300);
+    if (byId("plus-switch").checked) {
+      const { x, y, size } = isPItem() ? PLUS_POSITIONS.pItem : PLUS_POSITIONS.skill;
+      context.drawImage(image, x, y, size, size);
+    }
+    renderName();
+  }
+
+  async function renderGenki() {
+    const enabled = byId("genki-switch").checked;
+    byId("genkiArea").classList.toggle("is-disabled", !enabled);
+    const iconContext = canvasContext("Genki");
+    const textContext = canvasContext("GenkiText");
+    iconContext.clearRect(0, 0, 300, 300);
+    textContext.clearRect(0, 0, 300, 300);
+    if (!enabled) return;
+    const image = await loadImage(asset.effect("GenkiTsuika.png"));
+    iconContext.drawImage(image, 205, 5, 90, 90);
+    drawNumber(textContext, byId("ipt-genki").value, NUMBER_STYLES.genki);
+  }
+
+  // Distance between the 1st and 2nd status row, measured from an in-game screenshot (300px canvas).
+  const STATUS_LINE_HEIGHT = 69;
+  const STATUS_ROWS = [
+    { switchId: "status-switch", areaId: "statusArea", valueId: "ipt-status", multId: "ipt-mult" },
+    { switchId: "status2-switch", areaId: "statusArea2", valueId: "ipt-status2", multId: "ipt-mult2" },
+  ];
+
+  function renderStatus() {
+    const context = canvasContext("StatusText");
+    // The StatusText canvas is wider than the card so long numbers can overflow to the right.
+    context.clearRect(0, 0, byId("StatusText").width, 300);
+    state.statusRight = 0;
+    // Status 2 (the second row) is only available while status 1 is on.
+    const firstOn = byId("status-switch").checked;
+    byId("status2Group").hidden = !firstOn;
+    STATUS_ROWS.forEach((row, index) => {
+      const enabled = byId(row.switchId).checked && (index === 0 || firstOn);
+      byId(row.areaId).classList.toggle("is-disabled", !enabled);
+      if (!enabled) return;
+      const offsetY = index * STATUS_LINE_HEIGHT;
+      const style = { ...NUMBER_STYLES.status, y: NUMBER_STYLES.status.y + offsetY };
+      const right = drawNumber(context, byId(row.valueId).value, style);
+      const multiplier = Number(byId(row.multId).value);
+      const badgeRight = multiplier >= 2 ? drawMultiplier(context, multiplier, right, offsetY) : 0;
+      state.statusRight = Math.max(state.statusRight, right, badgeRight);
+    });
+  }
+
+  async function renderCost() {
+    const [name, y] = state.selectedCost;
+    const context = canvasContext("Shouhi");
+    context.clearRect(0, 0, 300, 300);
+    const image = await loadImage(asset.effect(name));
+    // Heart-type costs (y 215) sit slightly larger and higher on in-game cards.
+    if (y === 215) context.drawImage(image, 203, 207, 92, 92);
+    else context.drawImage(image, 205, y, 90, 90);
+    renderCostNumber();
+  }
+
+  function renderCostNumber() {
+    const context = canvasContext("ShouhiText");
+    context.clearRect(0, 0, 300, 300);
+    const cost = Number(byId("ipt-shouhi").value);
+    drawNumber(context, cost === 0 ? "0" : `-${cost}`, NUMBER_STYLES.cost);
+  }
+
+  // Measured against in-game cards (300px canvas). Outline is drawn behind the fill.
+  // Numbers wider than maxWidth are scaled down evenly, keeping their vertical centre.
+  // The minus sign keeps its size so its white part does not get eaten by the outline.
+  // minus: the game's minus sign is drawn by hand: a flat bar whose right end is cut on a slant
+  // (top edge longer than bottom edge), with a gap before the digits.
+  const NUMBER_STYLES = {
+    status: { x: 4, y: 67, size: 64, align: "left", fill: "#575757", stroke: "#fff", width: 7, maxWidth: Infinity },
+    genki: { x: 252.5, y: 65, size: 49, align: "center", fill: "#fff", stroke: "#1e2034", width: 6, maxWidth: 86 },
+    cost: {
+      x: 252, y: 274, size: 46, align: "center", fill: "#fff", stroke: "#1e2034", width: 6, maxWidth: 96, maxRight: 298,
+      minus: { top: 21, bottom: 17.5, height: 8, gap: 12, rise: 14.3 },
+    },
+  };
+
+  function drawNumber(context, value, style) {
+    let text = String(value);
+    const minus = style.minus && text.startsWith("-") ? style.minus : null;
+    if (minus) text = text.slice(1);
+    context.save();
+    context.font = `700 ${style.size}px "GkmsNumFont", sans-serif`;
+    // The minus bar has a fixed width; only the gap and the digits scale.
+    const fixedWidth = minus ? minus.top : 0;
+    const scalableWidth = context.measureText(text).width + (minus ? minus.gap : 0);
+    let size = style.size;
+    if (fixedWidth + scalableWidth > style.maxWidth) {
+      size = style.size * ((style.maxWidth - fixedWidth) / scalableWidth);
+      context.font = `700 ${size}px "GkmsNumFont", sans-serif`;
+    }
+    const scale = size / style.size;
+    const baseline = style.y - (style.size - size) * 0.47;
+    context.lineJoin = "round";
+    context.lineWidth = style.width;
+    context.strokeStyle = style.stroke;
+    context.fillStyle = style.fill;
+    const digitsWidth = context.measureText(text).width;
+    const prefix = minus ? minus.top + minus.gap * scale : 0;
+    let left = style.x;
+    if (style.align === "center") left = style.x - (prefix + digitsWidth) / 2;
+    if (style.maxRight) left = Math.min(left, style.maxRight - prefix - digitsWidth);
+    if (minus) {
+      const height = minus.height;
+      const top = baseline - minus.rise * scale - height / 2;
+      context.lineJoin = "miter";
+      context.miterLimit = 2; // square left corners stay sharp, the acute top-right corner is blunted
+      context.beginPath();
+      context.moveTo(left, top);
+      context.lineTo(left + minus.top, top);
+      context.lineTo(left + minus.bottom, top + height);
+      context.lineTo(left, top + height);
+      context.closePath();
+      context.stroke();
+      context.fill();
+      context.lineJoin = "round";
+    }
+    context.textAlign = "left";
+    context.strokeText(text, left + prefix, baseline);
+    context.fillText(text, left + prefix, baseline);
+    context.restore();
+    return left + prefix + digitsWidth + style.width / 2;
+  }
+
+  // "×N" badge next to the status number, measured against in-game cards (300px canvas).
+  // It starts right after the number, but stops at maxLeft and then overlaps long numbers, as in the game.
+  const MULTIPLIER_STYLE = {
+    gap: 2, maxLeft: 204, top: 8, height: 41,
+    fill: "rgba(32, 28, 44, 0.72)",
+    padLeft: 9, padRight: 10, cross: 17, crossWidth: 4.5, crossGap: 6,
+    digitSize: 25, digitBaseline: 39,
+  };
+
+  function drawMultiplier(context, value, numberRight, offsetY = 0) {
+    const style = { ...MULTIPLIER_STYLE, top: MULTIPLIER_STYLE.top + offsetY, digitBaseline: MULTIPLIER_STYLE.digitBaseline + offsetY };
+    const text = String(value);
+    context.save();
+    context.font = `700 ${style.digitSize}px "GkmsNumFont", sans-serif`;
+    const digitsWidth = context.measureText(text).width;
+    const width = style.padLeft + style.cross + style.crossGap + digitsWidth + style.padRight;
+    const left = Math.min(numberRight + style.gap, style.maxLeft);
+    context.fillStyle = style.fill;
+    context.beginPath();
+    context.roundRect(left, style.top, width, style.height, style.height / 2);
+    context.fill();
+    const crossLeft = left + style.padLeft;
+    const crossTop = style.top + (style.height - style.cross) / 2;
+    context.strokeStyle = "#fff";
+    context.lineWidth = style.crossWidth;
+    context.lineCap = "butt";
+    context.beginPath();
+    context.moveTo(crossLeft, crossTop);
+    context.lineTo(crossLeft + style.cross, crossTop + style.cross);
+    context.moveTo(crossLeft + style.cross, crossTop);
+    context.lineTo(crossLeft, crossTop + style.cross);
+    context.stroke();
+    context.fillStyle = "#fff";
+    context.textAlign = "left";
+    context.fillText(text, crossLeft + style.cross + style.crossGap, style.digitBaseline);
+    context.restore();
+    return left + width;
+  }
+
+  function clampNumber(input) {
+    input.value = Math.max(
+      Number(input.min),
+      Math.min(Number(input.max), Number(input.value) || Number(input.min)),
+    );
+  }
+
+  function loadUserImage(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async () => {
+      state.userImage = await loadImage(reader.result);
+      renderCardImage();
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // Inner window of the P item frame (300px canvas).
+  const P_ITEM_WINDOW = { offset: 25, size: 250 };
+
+  // P items: the whole image is fitted inside the window, over the pink background.
+  // Skill cards: draws the uploaded image cropped to a square, then masks it with the card shape
+  // (the background image has transparent rounded corners).
+  function renderCardImage() {
+    const context = canvasContext("CardArea");
+    context.clearRect(0, 0, 300, 300);
+    const image = state.userImage;
+    if (!image) return;
+    if (isPItem()) {
+      const { offset, size } = P_ITEM_WINDOW;
+      const scale = Math.min(size / image.naturalWidth, size / image.naturalHeight);
+      const width = image.naturalWidth * scale;
+      const height = image.naturalHeight * scale;
+      context.drawImage(image, offset + (size - width) / 2, offset + (size - height) / 2, width, height);
+      return;
+    }
+    const sourceSize = Math.min(image.naturalWidth, image.naturalHeight);
+    const sourceX = (image.naturalWidth - sourceSize) / 2;
+    const sourceY = (image.naturalHeight - sourceSize) / 2;
+    context.drawImage(image, sourceX, sourceY, sourceSize, sourceSize, 0, 0, 300, 300);
+    context.globalCompositeOperation = "destination-in";
+    context.drawImage(byId("Background"), 0, 0);
+    context.globalCompositeOperation = "source-over";
+  }
+
+  function clearUserImage() {
+    state.userImage = null;
+    canvasContext("CardArea").clearRect(0, 0, 300, 300);
+    byId("cardImageInput").value = "";
+  }
+
+  // Composites every layer into one card image.
+  function composeCard(allowName = true) {
+    const hasName = allowName && byId("name-switch").checked;
+    const target = document.createElement("canvas");
+    // Widen the image when the status number overflows the card, as in the game.
+    target.width = isPItem() ? 300 : Math.max(300, Math.ceil(state.statusRight + 2));
+    target.height = hasName ? 340 : 300;
+    const context = target.getContext("2d");
+    const layers = [
+      "Background", "CardArea", "Frame", "Effect1", "Effect2", "Effect3",
+      "Effect4", "Effect5", "Plus", "Genki", "GenkiText", "Shouhi",
+      "ShouhiText", "StatusText",
+    ].filter((id) => !isPItem() || !byId(id).classList.contains("skill-layer"));
+    context.clearRect(0, 0, target.width, target.height);
+    if (hasName) context.drawImage(byId("NameArea"), 0, 0);
+    layers.forEach((id) => context.drawImage(byId(id), 0, 0));
+    if (hasName) {
+      context.strokeStyle = "#444e62";
+      context.lineWidth = 8;
+      context.strokeRect(4, 4, 292, 332);
+      // The plus sits on top of the outer border.
+      context.drawImage(byId("Plus"), 0, 0);
+    }
+    return target;
+  }
+
+  // Layout of the in-game card list (orange header, card on the left, name and text on the right).
+  // Sizes come from an in-game screenshot, scaled so the card is 300px wide.
+  const DESCRIPTION_STYLE = {
+    font: '"IBM Plex Sans JP", "Noto Sans JP", sans-serif',
+    headerHeight: 82, headerSize: 42,
+    padX: 70, padY: 53, gap: 35, textWidth: 800, radius: 16, letterSpacing: "2px",
+    titleSize: 40, titleGap: 22, bodySize: 34, lineHeight: 52, rowGap: 40,
+    textColor: "#3b3b3b", border: "#e4e4e4",
+    noteText: "※非公式", noteSize: 24, noteColor: "#b5b5b5", noteRight: 28, noteBottom: 18,
+  };
+
+  function descriptionHeaderText(rows) {
+    const labels = [];
+    if (rows.some((row) => !row.pItem)) labels.push("スキルカード");
+    if (rows.some((row) => row.pItem)) labels.push("Pアイテム");
+    return labels.join("・");
+  }
+
+  function wrapText(context, text, maxWidth) {
+    const lines = [];
+    text.split("\n").forEach((paragraph) => {
+      let line = "";
+      for (const char of paragraph) {
+        if (line && context.measureText(line + char).width > maxWidth) {
+          lines.push(line);
+          line = char;
+        } else {
+          line += char;
+        }
+      }
+      lines.push(line);
+    });
+    return lines;
+  }
+
+  function drawDescriptionHeader(context, width, style, text) {
+    const height = style.headerHeight;
+    const gradient = context.createLinearGradient(0, 0, width, 0);
+    gradient.addColorStop(0, "#f39a3d");
+    gradient.addColorStop(1, "#f7b24f");
+    context.save();
+    context.beginPath();
+    context.roundRect(0, 0, width, height, [style.radius, style.radius, 0, 0]);
+    context.clip();
+    context.fillStyle = gradient;
+    context.fillRect(0, 0, width, height);
+    // Lighter diagonal band near the right end.
+    context.fillStyle = "rgba(255, 255, 255, 0.28)";
+    context.beginPath();
+    context.moveTo(width - 330, height);
+    context.lineTo(width - 250, 0);
+    context.lineTo(width, 0);
+    context.lineTo(width, height);
+    context.closePath();
+    context.fill();
+    context.restore();
+    context.fillStyle = "#fff";
+    context.font = `700 ${style.headerSize}px ${style.font}`;
+    context.textBaseline = "middle";
+    context.fillText(text, 50, height / 2 + 2);
+  }
+
+  // Rows of the description image: each row is a card with its name and description.
+  function composeWithDescription(rows) {
+    const style = DESCRIPTION_STYLE;
+    const measure = document.createElement("canvas").getContext("2d");
+    measure.font = `500 ${style.bodySize}px ${style.font}`;
+    measure.letterSpacing = style.letterSpacing;
+    const cardWidth = Math.max(...rows.map((row) => row.card.width));
+    const textLeft = style.padX + cardWidth + style.gap;
+    const layouts = rows.map((row) => {
+      const lines = row.desc ? wrapText(measure, row.desc, style.textWidth) : [];
+      const titleHeight = row.title ? style.titleSize + style.titleGap : 0;
+      const height = Math.max(row.card.height, titleHeight + lines.length * style.lineHeight);
+      return { ...row, lines, height };
+    });
+    const rowsHeight = layouts.reduce((sum, row) => sum + row.height, 0)
+      + (layouts.length - 1) * style.rowGap * 2;
+    const target = document.createElement("canvas");
+    target.width = textLeft + style.textWidth + style.padX / 2;
+    target.height = style.headerHeight + style.padY * 2 + rowsHeight;
+    const context = target.getContext("2d");
+    context.letterSpacing = style.letterSpacing;
+    // White panel with a light border.
+    context.fillStyle = "#fff";
+    context.strokeStyle = style.border;
+    context.lineWidth = 3;
+    context.beginPath();
+    context.roundRect(1.5, 1.5, target.width - 3, target.height - 3, style.radius);
+    context.fill();
+    context.stroke();
+    drawDescriptionHeader(context, target.width, style, descriptionHeaderText(rows));
+    let top = style.headerHeight + style.padY;
+    layouts.forEach((row, index) => {
+      if (index > 0) {
+        // Divider between rows.
+        context.fillStyle = style.border;
+        context.fillRect(style.padX - 10, top + style.rowGap - 1, target.width - style.padX * 1.5 + 10, 2);
+        top += style.rowGap * 2;
+      }
+      context.drawImage(row.card, style.padX, top);
+      context.fillStyle = style.textColor;
+      context.textBaseline = "top";
+      let y = top + 4;
+      if (row.title) {
+        context.font = `700 ${style.titleSize}px ${style.font}`;
+        context.fillText(row.title, textLeft, y, style.textWidth);
+        y += style.titleSize + style.titleGap;
+      }
+      context.font = `500 ${style.bodySize}px ${style.font}`;
+      row.lines.forEach((line) => {
+        context.fillText(line, textLeft, y + (style.lineHeight - style.bodySize) / 2);
+        y += style.lineHeight;
+      });
+      top += row.height;
+    });
+    if (byId("note-check").checked) {
+      // Sits inside the bottom padding, so it never overlaps the descriptions.
+      context.font = `500 ${style.noteSize}px ${style.font}`;
+      context.fillStyle = style.noteColor;
+      context.textAlign = "right";
+      context.textBaseline = "bottom";
+      context.fillText(style.noteText, target.width - style.noteRight, target.height - style.noteBottom);
+    }
+    return target;
+  }
+
+  // Generated cards are kept here; up to MAX_ROWS of them can be lined up in the description image.
+  const MAX_ROWS = 5;
+
+  function currentTitle() {
+    const name = byId("nametext").value.trim();
+    return name ? `${name}${byId("plus-switch").checked ? "+" : ""}` : "";
+  }
+
+  // Descriptions are edited afterwards, so they are not part of a card's identity.
+  const stockKey = (title, thumb) => `${title}\n${thumb}`;
+  const currentKey = () => stockKey(currentTitle(), composeCard(false).toDataURL("image/png"));
+
+  // Adds the current card to the stock (identical cards are not added twice).
+  function addToStock() {
+    const card = composeCard(false);
+    const title = currentTitle();
+    const desc = state.descDraft;
+    const thumb = card.toDataURL("image/png");
+    const key = stockKey(title, thumb);
+    const existing = state.stock.find((item) => item.key === key);
+    if (existing) {
+      if (!state.stockSelected.length && desc.trim()) existing.desc = desc;
+      return { item: existing, isNew: false };
+    }
+    state.stockId += 1;
+    const item = { id: state.stockId, card, title, desc, thumb, key, pItem: isPItem() };
+    state.stock.push(item);
+    return { item, isNew: true };
+  }
+
+  // The most recent MAX_ROWS cards are kept in localStorage so they survive a reload.
+  const STOCK_STORAGE_KEY = "gakumas-card-maker:stock";
+
+  function saveStock() {
+    const recent = state.stock.slice(-MAX_ROWS);
+    const data = {
+      items: recent.map(({ id, title, desc, thumb, pItem }) => ({ id, title, desc, thumb, pItem })),
+      selected: state.stockSelected.filter((id) => recent.some((item) => item.id === id)),
+    };
+    try {
+      localStorage.setItem(STOCK_STORAGE_KEY, JSON.stringify(data));
+    } catch (error) {
+      console.warn("Could not save the card stock", error);
+    }
+  }
+
+  async function loadStock() {
+    let data;
+    try {
+      data = JSON.parse(localStorage.getItem(STOCK_STORAGE_KEY) || "null");
+    } catch {
+      return;
+    }
+    if (!data || !Array.isArray(data.items)) return;
+    for (const { id, title, desc, thumb, pItem } of data.items) {
+      try {
+        const image = await loadImage(thumb);
+        const card = document.createElement("canvas");
+        card.width = image.naturalWidth;
+        card.height = image.naturalHeight;
+        card.getContext("2d").drawImage(image, 0, 0);
+        state.stock.push({ id, card, title, desc, thumb, pItem: Boolean(pItem), key: stockKey(title, thumb) });
+        state.stockId = Math.max(state.stockId, id);
+      } catch {
+        // Skip broken entries.
+      }
+    }
+    state.stockSelected = (data.selected || []).filter((id) => state.stock.some((item) => item.id === id));
+  }
+
+  function renderStock() {
+    saveStock();
+    byId("stockGrid").innerHTML = state.stock.length
+      ? state.stock.map((item) => {
+        const order = state.stockSelected.indexOf(item.id);
+        const label = item.title || "（名前なし）";
+        return `<div class="stock-item${order >= 0 ? " is-selected" : ""}">
+            <button class="stock-select" type="button" data-select="${item.id}" aria-pressed="${order >= 0}">
+              <img src="${item.thumb}" alt="">
+              <span class="stock-title">${label.replace(/[&<>"]/g, (ch) => `&#${ch.charCodeAt(0)};`)}</span>
+            </button>
+            ${order >= 0 ? `<span class="tray-number">${order + 1}</span>` : ""}
+            <button class="tray-remove" type="button" data-delete="${item.id}" aria-label="一覧から削除">×</button>
+          </div>`;
+      }).join("")
+      : '<p class="stock-empty">まだありません</p>';
+    byId("stockCountLabel").textContent = `${state.stockSelected.length} / ${MAX_ROWS}`;
+    byId("stockGrid").classList.toggle("is-full", state.stockSelected.length >= MAX_ROWS);
+    renderDescEditor();
+  }
+
+  const activeDescItem = () => state.stock.find((item) => item.id === state.descActiveId);
+
+  // Shows one numbered tab per selected card; the text area edits the active card's description.
+  function renderDescEditor() {
+    const selected = state.stockSelected;
+    if (!selected.includes(state.descActiveId)) state.descActiveId = selected[0] ?? null;
+    const item = activeDescItem();
+    byId("descTabs").hidden = !item;
+    byId("descTabs").innerHTML = selected
+      .map((id, index) => {
+        const active = id === state.descActiveId;
+        return `<button class="desc-tab${active ? " is-active" : ""}" type="button" role="tab"
+          data-desc="${id}" aria-selected="${active}">${index + 1}</button>`;
+      })
+      .join("");
+    renderDescHeading();
+    byId("descText").value = item ? item.desc : state.descDraft;
+  }
+
+  // "<card name>の説明": the active tab's card, or the card being made while none is selected.
+  function renderDescHeading() {
+    const item = activeDescItem();
+    const order = state.stockSelected.indexOf(state.descActiveId) + 1;
+    const name = item ? item.title || `${order}枚目` : currentTitle();
+    const nameElement = document.createElement("span");
+    const suffix = document.createElement("b");
+    nameElement.textContent = name;
+    suffix.textContent = name ? "の説明" : "説明";
+    byId("descHeading").replaceChildren(nameElement, suffix);
+  }
+
+  function updateDescription(text) {
+    const item = activeDescItem();
+    if (!item) {
+      state.descDraft = text;
+      return;
+    }
+    item.desc = text;
+    saveStock();
+  }
+
+  function selectStockItem(item) {
+    state.stockSelected.push(item.id);
+    state.descActiveId = item.id;
+    // The draft now belongs to this card, so the next card starts empty.
+    if (item.desc === state.descDraft) state.descDraft = "";
+  }
+
+  function toggleStock(id) {
+    const index = state.stockSelected.indexOf(id);
+    if (index >= 0) state.stockSelected.splice(index, 1);
+    else if (state.stockSelected.length < MAX_ROWS) selectStockItem(state.stock.find((item) => item.id === id));
+    renderStock();
+  }
+
+  function deleteStock(id) {
+    state.stock = state.stock.filter((item) => item.id !== id);
+    state.stockSelected = state.stockSelected.filter((selected) => selected !== id);
+    renderStock();
+  }
+
+  function showResult(image) {
+    const target = byId("CardGenerateArea");
+    target.width = image.width;
+    target.height = image.height;
+    target.style.width = `${image.width}px`;
+    target.getContext("2d").drawImage(image, 0, 0);
+    state.generatedCanvas = target;
+    byId("noteOption").hidden = !state.resultRows;
+  }
+
+  async function generateCard(withDescription = false) {
+    // An untouched editor (after a reload or reset) adds nothing when cards are already selected.
+    const selectedOnly = withDescription && state.stockSelected.length > 0 && currentKey() === state.pristineKey;
+    const { item, isNew } = selectedOnly ? { item: null, isNew: false } : addToStock();
+    let image;
+    state.resultRows = null;
+    if (withDescription) {
+      // A newly added card joins the description image while there is room.
+      const wanted = isNew || !state.stockSelected.length;
+      if (item && wanted && state.stockSelected.length < MAX_ROWS) selectStockItem(item);
+      const rows = state.stockSelected
+        .map((id) => state.stock.find((stockItem) => stockItem.id === id))
+        .filter(Boolean)
+        .map((row) => ({ ...row, desc: row.desc.trim() }));
+      // Japanese web fonts load per character range, so pass the text that will be drawn.
+      const sample = `${DESCRIPTION_STYLE.noteText}${descriptionHeaderText(rows)}${rows.map((row) => row.title + row.desc).join("")}`;
+      await Promise.all([
+        document.fonts?.load(`700 40px ${DESCRIPTION_STYLE.font}`, sample),
+        document.fonts?.load(`500 34px ${DESCRIPTION_STYLE.font}`, sample),
+      ]);
+      image = composeWithDescription(rows);
+      state.resultRows = rows;
+    } else {
+      image = composeCard(true);
+    }
+    renderStock();
+    showResult(image);
+    byId("download").disabled = false;
+    byId("resultSection").hidden = false;
+    byId("resultSection").scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  async function downloadCard() {
+    if (!state.generatedCanvas) generateCard();
+    await window.ImageSaveHelper.saveCanvasAsPng(
+      state.generatedCanvas,
+      `gakumas-skill-card-${Date.now()}.png`,
+    );
+  }
+
+  async function resetAll() {
+    clearUserImage();
+    state.effects = ["Genki.png"];
+    state.selectedFrame = frameOptions[0];
+    state.selectedCost = costOptions[0];
+    byId("name-switch").checked = false;
+    byId("plus-switch").checked = false;
+    byId("genki-switch").checked = false;
+    byId("status-switch").checked = false;
+    byId("status2-switch").checked = false;
+    byId("ipt-mult").value = 1;
+    byId("ipt-mult2").value = 1;
+    byId("ipt-status2").value = 1;
+    byId("nametext").value = "";
+    state.descDraft = "";
+    renderDescEditor();
+    byId("ipt-genki").value = 1;
+    byId("ipt-status").value = 1;
+    byId("ipt-shouhi").value = 0;
+    renderName();
+    document.querySelectorAll(".cost-button").forEach((button, index) => {
+      button.classList.toggle("is-active", index === 0);
+    });
+    await Promise.all([
+      selectFrame(frameOptions[0][0], frameOptions[0][1], document.querySelector(".frame-button")),
+      renderEffects(), renderPlus(), renderGenki(), renderCost(),
+    ]);
+    renderStatus();
+    byId("resultSection").hidden = true;
+    byId("note-check").checked = true;
+    state.resultRows = null;
+    byId("download").disabled = true;
+    state.generatedCanvas = null;
+  }
+
+  function bindEvents() {
+    ["frameGrid", "pItemGrid"].forEach((id) => byId(id).addEventListener("click", (event) => {
+      const button = event.target.closest("[data-frame]");
+      if (button) selectFrame(button.dataset.frame, button.dataset.background, button);
+    }));
+    byId("effectGrid").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-effect]");
+      if (button) addEffect(button.dataset.effect);
+    });
+    byId("effectTray").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-remove]");
+      if (button) removeEffect(Number(button.dataset.remove));
+    });
+    byId("costGrid").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-cost]");
+      if (!button) return;
+      state.selectedCost = [button.dataset.cost, Number(button.dataset.position)];
+      document.querySelectorAll(".cost-button").forEach((item) => {
+        item.classList.toggle("is-active", item === button);
+      });
+      renderCost();
+    });
+    document.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-number-target]");
+      if (!button) return;
+      const input = byId(button.dataset.numberTarget);
+      input.value = Number(input.value) + Number(button.dataset.delta);
+      input.dispatchEvent(new Event("input"));
+    });
+    byId("cardImageInput").addEventListener("change", (event) => loadUserImage(event.target.files[0]));
+    byId("imageReset").addEventListener("click", clearUserImage);
+    byId("effectReset").addEventListener("click", clearEffects);
+    byId("name-switch").addEventListener("change", renderName);
+    byId("nametext").addEventListener("input", renderName);
+    byId("plus-switch").addEventListener("change", renderPlus);
+    byId("genki-switch").addEventListener("change", renderGenki);
+    ["status-switch", "status2-switch"].forEach((id) => byId(id).addEventListener("change", renderStatus));
+    ["ipt-status2", "ipt-mult", "ipt-mult2"].forEach((id) => {
+      byId(id).addEventListener("input", (event) => { clampNumber(event.target); renderStatus(); });
+    });
+    byId("ipt-genki").addEventListener("input", (event) => { clampNumber(event.target); renderGenki(); });
+    byId("ipt-status").addEventListener("input", (event) => { clampNumber(event.target); renderStatus(); });
+    byId("ipt-shouhi").addEventListener("input", (event) => { clampNumber(event.target); renderCostNumber(); });
+    byId("generate").addEventListener("click", () => generateCard(false));
+    byId("generateWithDesc").addEventListener("click", () => generateCard(true));
+    byId("stockGrid").addEventListener("click", (event) => {
+      const remove = event.target.closest("[data-delete]");
+      if (remove) return deleteStock(Number(remove.dataset.delete));
+      const select = event.target.closest("[data-select]");
+      if (select) toggleStock(Number(select.dataset.select));
+    });
+    byId("descTabs").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-desc]");
+      if (!button) return;
+      state.descActiveId = Number(button.dataset.desc);
+      renderDescEditor();
+    });
+    byId("descText").addEventListener("input", (event) => updateDescription(event.target.value));
+    byId("note-check").addEventListener("change", () => {
+      if (state.resultRows) showResult(composeWithDescription(state.resultRows));
+    });
+    byId("download").addEventListener("click", downloadCard);
+    byId("resetAll").addEventListener("click", resetAll);
+    document.querySelectorAll(".tab").forEach((tab) => {
+      tab.addEventListener("click", () => selectTab(tab.dataset.tab));
+    });
+  }
+
+  function selectTab(name) {
+    document.querySelectorAll(".tab").forEach((tab) => {
+      const active = tab.dataset.tab === name;
+      tab.classList.toggle("is-active", active);
+      tab.setAttribute("aria-selected", String(active));
+    });
+    document.querySelectorAll(".tab-panel").forEach((panel) => {
+      const active = panel.dataset.panel === name;
+      panel.classList.toggle("is-active", active);
+      panel.hidden = !active;
+    });
+  }
+
+  async function initialize() {
+    renderSelectors();
+    await loadStock();
+    renderStock();
+    bindEvents();
+    renderName();
+    await document.fonts?.load('700 60px "GkmsNumFont"');
+    await Promise.all([
+      selectFrame(frameOptions[0][0], frameOptions[0][1], document.querySelector(".frame-button")),
+      renderEffects(),
+      renderCost(),
+    ]);
+    state.pristineKey = currentKey();
+  }
+
+  initialize().catch(console.error);
+})();
