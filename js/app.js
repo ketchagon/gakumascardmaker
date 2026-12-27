@@ -54,6 +54,8 @@
     ["Zenryokuchi.png", 175, "全力値"],
   ];
 
+  const SHARE_TEXT = "#学マススキルカードメーカー\nhttps://ketchagon.github.io/gakumascardmaker/";
+
   const MAX_EFFECTS = 5;
   // y positions from the bottom slot upward, per layout (1-3 / 4 / 5 effects)
   const effectLayouts = {
@@ -806,12 +808,21 @@
     byId("resultSection").scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
+  const imageFileName = () => `gakumas-skill-card-${Date.now()}.png`;
+
   async function downloadCard() {
     if (!state.generatedCanvas) generateCard();
-    await window.ImageSaveHelper.saveCanvasAsPng(
-      state.generatedCanvas,
-      `gakumas-skill-card-${Date.now()}.png`,
-    );
+    await window.ImageSaveHelper.saveCanvasAsPng(state.generatedCanvas, imageFileName(), SHARE_TEXT);
+  }
+
+  async function shareCard() {
+    const shared = await window.ImageSaveHelper.shareCanvas(state.generatedCanvas, imageFileName(), SHARE_TEXT);
+    if (!shared) byId("shareDialog").showModal();
+  }
+
+  function openXPost() {
+    byId("shareDialog").close();
+    window.open(`https://x.com/intent/tweet?text=${encodeURIComponent(SHARE_TEXT)}`, "_blank", "noopener");
   }
 
   async function resetAll() {
@@ -911,6 +922,9 @@
       if (state.resultRows) showResult(composeWithDescription(state.resultRows));
     });
     byId("download").addEventListener("click", downloadCard);
+    byId("share").addEventListener("click", shareCard);
+    byId("shareCancel").addEventListener("click", () => byId("shareDialog").close());
+    byId("shareOpen").addEventListener("click", openXPost);
     byId("resetAll").addEventListener("click", resetAll);
     document.querySelectorAll(".tab").forEach((tab) => {
       tab.addEventListener("click", () => selectTab(tab.dataset.tab));

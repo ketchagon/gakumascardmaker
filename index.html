@@ -5,6 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="画像や効果を組み合わせて、学マス風のオリジナルスキルカードを作れる非公式ツールです。">
     <title>学マススキルカードメーカー</title>
+    <link rel="canonical" href="https://ketchagon.github.io/gakumascardmaker/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="学マススキルカードメーカー">
+    <meta property="og:title" content="学マススキルカードメーカー">
+    <meta property="og:description" content="画像や効果を組み合わせて、学マス風のオリジナルスキルカードを作れる非公式ツールです。">
+    <meta property="og:url" content="https://ketchagon.github.io/gakumascardmaker/">
+    <meta property="og:image" content="https://ketchagon.github.io/gakumascardmaker/image/og.png">
+    <meta property="og:image:width" content="990">
+    <meta property="og:image:height" content="421">
+    <meta property="og:image:alt" content="学マススキルカードメーカー">
+    <meta property="og:locale" content="ja_JP">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" href="./favicon.ico" type="image/x-icon">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -184,7 +196,11 @@
       <section id="resultSection" class="result-section" hidden>
         <div class="result-copy"><h2>完成</h2><p>長押しまたは「画像を保存」から保存できます。</p></div>
         <div class="result-canvas-wrap"><canvas id="CardGenerateArea" width="300" height="300"></canvas></div>
-        <div class="result-actions"><button id="download" class="primary-button" type="button" disabled>画像を保存</button>
+        <div class="result-actions">
+          <div class="result-buttons">
+            <button id="download" class="primary-button" type="button" disabled>画像を保存</button>
+            <button id="share" class="secondary-button" type="button">共有</button>
+          </div>
           <label id="noteOption" class="note-option" hidden><input id="note-check" type="checkbox" checked>注釈を入れる</label>
         </div>
       </section>
@@ -201,6 +217,14 @@
     </main>
 
     <footer><p>非公式ファンツール</p><a href="https://github.com/ketchagon/gakumascardmaker" target="_blank" rel="noopener noreferrer">GitHub ↗</a></footer>
+    <dialog id="shareDialog" class="share-dialog" aria-labelledby="shareTitle">
+      <h2 id="shareTitle">投稿の前に</h2>
+      <p>画像は自動で添付されません。<br>先に画像を保存してください。</p>
+      <div class="share-dialog-actions">
+        <button id="shareCancel" class="secondary-button" type="button">キャンセル</button>
+        <button id="shareOpen" class="primary-button" type="button">Xを開く</button>
+      </div>
+    </dialog>
     <script src="./js/image-save-helper.js"></script>
     <script src="./js/app.js"></script>
   </body>

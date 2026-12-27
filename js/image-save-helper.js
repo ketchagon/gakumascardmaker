@@ -30,7 +30,31 @@
     window.setTimeout(() => URL.revokeObjectURL(url), 30000);
   }
 
-  function showImageOverlay(blob, fileName) {
+  // Opens the system share sheet. Returns false when files cannot be shared here.
+  async function shareBlob(blob, fileName, text) {
+    try {
+      const files = [new File([blob], fileName, { type: "image/png" })];
+      if (!navigator.share || !navigator.canShare?.({ files })) return false;
+      const withText = { files, text };
+      await navigator.share(text && navigator.canShare(withText) ? withText : { files });
+      return true;
+    } catch (error) {
+      if (error?.name === "AbortError") return true;
+      console.warn(error);
+      return false;
+    }
+  }
+
+  function canShareFiles(blob, fileName) {
+    try {
+      const files = [new File([blob], fileName, { type: "image/png" })];
+      return Boolean(navigator.share && navigator.canShare?.({ files }));
+    } catch {
+      return false;
+    }
+  }
+
+  function showImageOverlay(blob, fileName, shareText) {
     const url = URL.createObjectURL(blob);
     const overlay = document.createElement("div");
     overlay.className = "save-overlay";
@@ -59,31 +83,26 @@
     });
     document.addEventListener("keydown", onKeydown);
 
-    try {
-      const file = new File([blob], fileName, { type: "image/png" });
+    if (canShareFiles(blob, fileName)) {
       const shareButton = overlay.querySelector("[data-save-share]");
-      if (navigator.share && navigator.canShare?.({ files: [file] })) {
-        shareButton.hidden = false;
-        shareButton.addEventListener("click", async () => {
-          try {
-            await navigator.share({ files: [file] });
-          } catch (error) {
-            if (error?.name !== "AbortError") console.warn(error);
-          }
-        });
-      }
-    } catch (error) {
-      console.warn(error);
+      shareButton.hidden = false;
+      shareButton.addEventListener("click", () => shareBlob(blob, fileName, shareText));
     }
 
     document.body.appendChild(overlay);
   }
 
-  async function saveCanvasAsPng(canvas, fileName) {
+  async function saveCanvasAsPng(canvas, fileName, shareText) {
     const blob = await canvasToPngBlob(canvas);
-    if (isMobileTouchDevice()) showImageOverlay(blob, fileName);
+    if (isMobileTouchDevice()) showImageOverlay(blob, fileName, shareText);
     else downloadBlob(blob, fileName);
   }
 
-  window.ImageSaveHelper = { saveCanvasAsPng };
+  // Phones only: computers post through X instead.
+  async function shareCanvas(canvas, fileName, text) {
+    if (!isMobileTouchDevice()) return false;
+    return shareBlob(await canvasToPngBlob(canvas), fileName, text);
+  }
+
+  window.ImageSaveHelper = { saveCanvasAsPng, shareCanvas };
 })();

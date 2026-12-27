@@ -867,8 +867,10 @@ label {
   width: 100%;
 }
 
-.result-actions .primary-button {
+.result-buttons {
+  display: flex;
   grid-column: 2;
+  gap: 10px;
 }
 
 .note-option {
@@ -906,8 +908,12 @@ label {
   outline-offset: 2px;
 }
 
-.result-actions .primary-button {
+.result-buttons .primary-button {
   min-width: 220px;
+}
+
+.result-buttons .secondary-button {
+  min-width: 100px;
 }
 
 .result-canvas-wrap canvas {
@@ -1032,6 +1038,38 @@ footer a:hover {
   color: #fff;
 }
 
+.share-dialog {
+  width: min(420px, calc(100vw - 32px));
+  padding: 20px;
+  border: 0;
+  border-radius: var(--radius);
+}
+
+.share-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.share-dialog h2 {
+  margin: 0 0 8px;
+  font-size: 1.05rem;
+}
+
+.share-dialog p {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.share-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.share-dialog-actions button {
+  min-width: 120px;
+}
+
 /* Responsive */
 @media (max-width: 860px) {
   .maker-shell {
@@ -1049,8 +1087,14 @@ footer a:hover {
 }
 
 @media (max-width: 640px) {
+  .result-buttons,
   .note-option {
     grid-column: 1 / -1;
+  }
+
+  .result-buttons .primary-button {
+    flex: 1;
+    min-width: 0;
   }
 
   .header-inner h1 {
