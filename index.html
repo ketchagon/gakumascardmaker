@@ -1,789 +1,231 @@
-<!--　ここを見ている人へ　いらないだろうけどgithubのリンク置いとくね　-->
-<!--  https://github.com/ketchagon/gakumascardmaker　-->
-<!DOCTYPE html>
-<head>
+<!doctype html>
+<html lang="ja">
+  <head>
     <meta charset="UTF-8">
-    <title>
-        学マススキルカードメーカー
-    </title>
-    <link rel="stylesheet" href="arekore.css">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="画像や効果を組み合わせて、学マス風のオリジナルスキルカードを作れる非公式ツールです。">
+    <title>学マススキルカードメーカー</title>
+    <link rel="canonical" href="https://ketchagon.github.io/gakumascardmaker/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="学マススキルカードメーカー">
+    <meta property="og:title" content="学マススキルカードメーカー">
+    <meta property="og:description" content="画像や効果を組み合わせて、学マス風のオリジナルスキルカードを作れる非公式ツールです。">
+    <meta property="og:url" content="https://ketchagon.github.io/gakumascardmaker/">
+    <meta property="og:image" content="https://ketchagon.github.io/gakumascardmaker/image/og.png">
+    <meta property="og:image:width" content="990">
+    <meta property="og:image:height" content="421">
+    <meta property="og:image:alt" content="学マススキルカードメーカー">
+    <meta property="og:locale" content="ja_JP">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" href="./favicon.ico" type="image/x-icon">
-
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./css/app.css">
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <h1>学マス スキルカードメーカー</h1>
+        <a class="creator-link" href="https://x.com/ketchagon" target="_blank" rel="noopener noreferrer">制作 @ketchagon</a>
+      </div>
+    </header>
 
-</head>
-<body>
-    <h1>学マススキルカードメーカー</h1>
-    <div class="li-area">
-        <h2>はじめに</h2>
-        <ul>
-            <li>学マスのスキルカードっぽいものを作ることができる二次創作サイトであり、公式は全く関係ありません</li>
-            <li>素材は手書きとトレスなのでガバまみれです</li>
-            <li>初心者が作ったサイトなので使い勝手は諦めてください</li>
-            <li>不具合、文句、その他言いたいことがあれば制作者Twitter(現X)のDMや固定ツイにリプを送ってください</li>
-        </ul>
-    </div>
-    <p>制作者:<a href = "https://x.com/ketchagon" target="_blank" rel="noopener noreferrer">@ketchagon</a><br></p>
-
-    <section>
-        <div class="li-area">
-            <h2>使い方</h2>
-            <ul>
-                <li>なんとなく感じ取ってください</li>
-                <li>ボタンとかが反応しなかったら何回か押してみてね</li>
-                <li>画像を無理やりリサイズするのでなるべく正方形の画像を使ってください</li>
-                <li>このサイトをお友達にも勧めてあげよう！</li>
-            </ul>
+    <main id="top">
+      <section id="maker" class="maker-shell">
+        <div class="preview-column">
+          <div class="preview-sticky">
+            <div class="section-heading preview-heading">
+              <h2>プレビュー</h2>
+              <button id="resetAll" class="text-button" type="button">最初から</button>
+            </div>
+            <div class="preview-stage">
+              <div id="editorCanvas" class="canvas-stack">
+                <canvas id="NameArea" width="300" height="340"></canvas>
+                <canvas id="Background" width="300" height="300"></canvas>
+                <canvas id="CardArea" width="300" height="300"></canvas>
+                <canvas id="Frame" width="300" height="300"></canvas>
+                <canvas id="Effect1" class="skill-layer" width="300" height="300"></canvas>
+                <canvas id="Effect2" class="skill-layer" width="300" height="300"></canvas>
+                <canvas id="Effect3" class="skill-layer" width="300" height="300"></canvas>
+                <canvas id="Effect4" class="skill-layer" width="300" height="300"></canvas>
+                <canvas id="Effect5" class="skill-layer" width="300" height="300"></canvas>
+                <canvas id="Plus" width="300" height="300"></canvas>
+                <canvas id="Genki" class="skill-layer" width="300" height="300"></canvas>
+                <canvas id="Shouhi" class="skill-layer" width="300" height="300"></canvas>
+                <canvas id="GenkiText" class="skill-layer" width="300" height="300"></canvas>
+                <canvas id="ShouhiText" class="skill-layer" width="300" height="300"></canvas>
+                <canvas id="StatusText" class="skill-layer" width="600" height="300"></canvas>
+              </div>
+            </div>
+            <div class="preview-actions">
+              <button id="generate" class="primary-button" type="button">カード生成</button>
+              <button id="generateWithDesc" class="secondary-button" type="button">説明付き生成</button>
+            </div>
+          </div>
         </div>
-    </section>
-    
-    <section>
-        <h2>フレーム</h2>
-        <img src = 'image/N_A_Frame.png' onclick="Frame('N_A_Frame.png','N_Back.png')" width = "80" height = "80">
-        <img src = 'image/N_M_Frame.png' onclick="Frame('N_M_Frame.png','N_Back.png')" width = "80" height = "80">
-        <img src = 'image/R_A_Frame.png' onclick="Frame('R_A_Frame.png','R_Back.png')" width = "80" height = "80">
-        <img src = 'image/R_M_Frame.png' onclick="Frame('R_M_Frame.png','R_Back.png')" width = "80" height = "80"><br>
-        <img src = 'image/SR_A_Frame.png' onclick="Frame('SR_A_Frame.png','SR_Back.png')" width = "80" height = "80">
-        <img src = 'image/SR_M_Frame.png' onclick="Frame('SR_M_Frame.png','SR_Back.png')" width = "80" height = "80">
-        <img src = 'image/SSR_A_Frame.png' onclick="Frame('SSR_A_Frame.png','SSR_Back.png')" width = "80" height = "80">
-        <img src = 'image/SSR_M_Frame.png' onclick="Frame('SSR_M_Frame.png','SSR_Back.png')" width = "80" height = "80"><br>
-        <img src = 'image/Leg_A_Frame.png' onclick="Frame('Leg_A_Frame.png','SSR_Back.png')" width = "80" height = "80">
-        <img src = 'image/Leg_M_Frame.png' onclick="Frame('Leg_M_Frame.png','SSR_Back.png')" width = "80" height = "80">
-        <img src = 'image/T_Frame.png' onclick="Frame('T_Frame.png','T_Back.png')" width = "80" height = "80"><br>
-        
-        <div>
-            <h4>カード名</h4>
-            <label for="name-switch" class="toggle-label">
-                <div class="toggle-switch">
-                    <input type="checkbox" id="name-switch" onclick="nameswitch()"/>
-                    <div class="circle"></div>
-                    <div class="base"></div>
+
+        <div class="editor-column">
+          <div class="editor-panel">
+            <div class="tab-bar" role="tablist" aria-label="設定項目">
+              <button class="tab is-active" type="button" role="tab" data-tab="image" aria-selected="true">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2" fill="#fff"/><path d="M5 18l5-5 3 3 2-2 4 4z" fill="#fff"/></svg>画像
+              </button>
+              <button class="tab" type="button" role="tab" data-tab="frame" aria-selected="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M6 3h12a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zm6 3.5L6.8 9.5v5L12 17.5l5.2-3v-5z"/></svg>フレーム
+              </button>
+              <button class="tab" type="button" role="tab" data-tab="effect" aria-selected="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l10 10-10 10L2 12z"/></svg>効果
+              </button>
+              <button class="tab" type="button" role="tab" data-tab="number" aria-selected="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 3h2.6l-.8 5h3.5l.8-5h2.6l-.8 5H20v2.6h-3l-.5 2.8H19.5V16h-3.4l-.8 5h-2.6l.8-5H10l-.8 5H6.6l.8-5H4v-2.6h3.8l.5-2.8H5V8h3.7zm1.4 7.6l-.5 2.8h3.5l.5-2.8z"/></svg>数値
+              </button>
+              <button class="tab" type="button" role="tab" data-tab="cost" aria-selected="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8.5-5.3-8.5-11.2A4.8 4.8 0 0 1 12 6.6a4.8 4.8 0 0 1 8.5 3.2C20.5 15.7 12 21 12 21z"/></svg>消費
+              </button>
+              <button class="tab" type="button" role="tab" data-tab="desc" aria-selected="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v2.5H4zm0 5.75h16v2.5H4zM4 16.5h10V19H4z"/></svg>説明
+              </button>
+            </div>
+
+            <div class="tab-panel is-active" role="tabpanel" data-panel="image">
+              <div class="label-row"><h2 class="box-label">画像</h2></div>
+              <label class="upload-box" for="cardImageInput">
+                <input id="cardImageInput" type="file" accept="image/*">
+                <span><b>画像を選択</b><small>正方形に近い画像がおすすめです</small></span>
+              </label>
+              <button id="imageReset" class="subtle-button" type="button">画像を削除</button>
+            </div>
+
+            <div class="tab-panel" role="tabpanel" data-panel="frame" hidden>
+              <div class="label-row"><h2 class="box-label">フレーム</h2></div>
+              <div id="frameGrid" class="frame-grid" aria-label="フレーム一覧"></div>
+              <div class="label-row"><h2 class="box-label">Pアイテム</h2></div>
+              <div id="pItemGrid" class="frame-grid" aria-label="Pアイテム枠一覧"></div>
+              <div class="label-row">
+                <h2 class="box-label">カード名</h2>
+                <label class="switch"><input id="name-switch" type="checkbox"><span aria-hidden="true"></span><em>表示</em></label>
+              </div>
+              <input id="nametext" class="text-input" type="text" maxlength="18" placeholder="カード名を入力" disabled>
+            </div>
+
+            <div class="tab-panel" role="tabpanel" data-panel="effect" hidden>
+              <div class="label-row"><h2 class="box-label">効果</h2></div>
+              <label class="switch switch-row"><em>強化</em><input id="plus-switch" type="checkbox"><span aria-hidden="true"></span></label>
+              <div id="effectSection">
+              <div class="label-row">
+                <h2 class="box-label">アイコン</h2>
+                <span id="effectCountLabel" class="count-label">1 / 5</span>
+                <button id="effectReset" class="text-button" type="button">すべて外す</button>
+              </div>
+              <div id="effectTray" class="effect-tray" aria-live="polite"></div>
+              <div id="effectGrid" class="icon-grid" aria-label="効果アイコン一覧"></div>
+              </div>
+            </div>
+
+            <div class="tab-panel" role="tabpanel" data-panel="number" hidden>
+              <div class="label-row">
+                <h2 class="box-label">元気</h2>
+                <label class="switch"><input id="genki-switch" type="checkbox"><span aria-hidden="true"></span><em>表示</em></label>
+              </div>
+              <div id="genkiArea" class="number-control is-disabled">
+                <button type="button" data-number-target="ipt-genki" data-delta="-10">−10</button><button type="button" data-number-target="ipt-genki" data-delta="-1">−</button>
+                <input id="ipt-genki" type="number" min="1" max="9999" value="1" aria-label="元気">
+                <button type="button" data-number-target="ipt-genki" data-delta="1">＋</button><button type="button" data-number-target="ipt-genki" data-delta="10">＋10</button>
+              </div>
+              <div class="label-row">
+                <h2 class="box-label">ステータス</h2>
+                <label class="switch"><input id="status-switch" type="checkbox"><span aria-hidden="true"></span><em>表示</em></label>
+              </div>
+              <div id="statusArea" class="status-row is-disabled">
+                <div class="number-control">
+                  <button type="button" data-number-target="ipt-status" data-delta="-100">−100</button><button type="button" data-number-target="ipt-status" data-delta="-10">−10</button>
+                  <input id="ipt-status" type="number" min="1" max="99999999" value="1" aria-label="ステータス">
+                  <button type="button" data-number-target="ipt-status" data-delta="10">＋10</button><button type="button" data-number-target="ipt-status" data-delta="100">＋100</button>
                 </div>
-            </label>
-            <input type = 'text' id = "nametext" size = "20" placeholder = "カード名を入力" disabled="true"><br>
-        </div>
-    </section>
-
-    <section>
-        <h2>アイコン</h2>
-        <h4>効果</h4>
-        <input type = "button" id = "efnum3" class="eff-num" onclick = "effNum(3)" value = "~3個"></input>
-        <input type = "button" id = "efnum4" class="eff-num" onclick = "effNum(4)" value = "4個"></input>
-        <input type = "button" id = "efnum5" class="eff-num" onclick = "effNum(5)" value = "5個"></input><br>
-        <input type = "button" id = "effect1" class="pos-button" onclick = "setPos(1)" value = "1"></input>
-        <input type = "button" id = "effect2" class="pos-button" onclick = "setPos(2)" value = "2"></input>
-        <input type = "button" id = "effect3" class="pos-button" onclick = "setPos(3)" value = "3"></input>
-        <input type = "button" id = "effect4" class="pos-button" disabled = "true" onclick = "setPos(4)" value = "4"></input>
-        <input type = "button" id = "effect5" class="pos-button" disabled = "true" onclick = "setPos(5)" value = "5"></input><br>
-    
-        <img src = 'image/Genki.png' width = "50" height = "50" onclick = "setEffect('Genki.png')">
-        <img src = 'image/TairyokuKaifuku.png' width = "50" height = "50" onclick = "setEffect('TairyokuKaifuku.png')">
-        <img src = 'image/ShouhiTairyokuGenshou.png' width = "50" height = "50" onclick="setEffect('ShouhiTairyokuGenshou.png')">
-        <img src = 'image/ShouhiTairyokuSakugen.png' width = "50" height = "50" onclick="setEffect('ShouhiTairyokuSakugen.png')">
-        <img src = 'image/CardShiyousuTsuika.png' width = "50" height = "50" onclick="setEffect('CardShiyousuTsuika.png')">
-        <img src = 'image/CardDraw.png' width = "50" height = "50" onclick="setEffect('CardDraw.png')"><br>
-        <img src = 'image/Card2Bai.png' width = "50" height = "50" onclick="setEffect('Card2Bai.png')">
-        <img src = 'image/TeikaJoutaiMukou.png' width = "50" height = "50" onclick="setEffect('TeikaJoutaiMukou.png')">
-        <img src = 'image/TeikaJoutaiKaifuku.png' width = "50" height = "50" onclick="setEffect('TeikaJoutaiKaifuku.png')">
-        <img src = 'image/ScoreUP.png' width = "50" height = "50" onclick="setEffect('ScoreUP.png')">
-        <img src = 'image/Percent.png' width = "50" height = "50" onclick="setEffect('Percent.png')">
-        <img src = 'image/NextTurn.png' width = "50" height = "50" onclick="setEffect('NextTurn.png')"><br>
-        <img src = 'image/ExTurn.png' width = "50" height = "50" onclick="setEffect('ExTurn.png')">
-        <img src = 'image/Kouinshou.png' width = "50" height = "50" onclick="setEffect('Kouinshou.png')">
-        <img src = 'image/KouinshouZoukaryou.png' width = "50" height = "50" onclick="setEffect('KouinshouZoukaryou.png')">
-        <img src = 'image/KouinshouKyouka.png' width = "50" height = "50" onclick="setEffect('KouinshouKyouka.png')">
-        <img src = 'image/Yaruki.png' width = "50" height = "50" onclick="setEffect('Yaruki.png')">
-        <img src = 'image/YarukiZoukaryou.png' width = "50" height = "50" onclick="setEffect('YarukiZoukaryou.png')"><br>
-        <img src = 'image/YarukiZoukaryouTsuika.png' width = "50" height = "50" onclick="setEffect('YarukiZoukaryouTsuika.png')">
-        <img src = 'image/Pride.png' width = "50" height = "50" onclick="setEffect('Pride.png')">
-        <img src = 'image/Kouchou.png' width = "50" height = "50" onclick="setEffect('Kouchou.png')">
-        <img src = 'image/KouchouZoukaryou.png' width = "50" height = "50" onclick="setEffect('KouchouZoukaryou.png')">
-        <img src = 'image/Shuchu.png' width = "50" height = "50" onclick="setEffect('Shuchu.png')">
-        <img src = 'image/ShuchuZoukaryou.png' width = "50" height = "50" onclick="setEffect('ShuchuZoukaryou.png')"><br>
-        <img src = 'image/ShuchuKyouka.png' width = "50" height = "50" onclick="setEffect('ShuchuKyouka.png')">
-        <img src = 'image/Zekkouchou.png' width = "50" height = "50" onclick="setEffect('Zekkouchou.png')">
-        <img src = 'image/TsuyokiKyouka.png' width = "50" height = "50" onclick="setEffect('TsuyokiKyouka.png')">
-        <img src = 'image/Zenryokuchi.png' width = "50" height = "50" onclick="setEffect('Zenryokuchi.png')">
-        <img src = 'image/ZenryokuchiZoukaryou.png' width = "50" height = "50" onclick="setEffect('ZenryokuchiZoukaryou.png')">
-        <img src = 'image/ZenryokuKyouka.png' width = "50" height = "50" onclick="setEffect('ZenryokuKyouka.png')"><br>
-        <img src = 'image/NetsuiTsuika.png' width = "50" height = "50" onclick="setEffect('NetsuiTsuika.png')">
-        <img src = 'image/NetsuiZouka.png' width = "50" height = "50" onclick="setEffect('NetsuiZouka.png')">
-        <img src = 'image/HoryuuShiyou.png' width = "50" height = "50" onclick="setEffect('HoryuuShiyou.png')">
-        <img src = 'image/Onzon.png' width = "50" height = "50" onclick="setEffect('Onzon.png')">
-        <img src = 'image/Tsuyoki.png' width = "50" height = "50" onclick="setEffect('Tsuyoki.png')">
-        <img src = 'image/Zenryoku.png' width = "50" height = "50" onclick="setEffect('Zenryoku.png')"><br>
-        <img src = 'image/Nonbiri.png' width = "50" height = "50" onclick="setEffect('Nonbiri.png')">
-        <img src = 'image/Seichou.png' width = "50" height = "50" onclick="setEffect('Seichou.png')">
-        <img src = 'image/CardGenerate.png' width = "50" height = "50" onclick="setEffect('CardGenerate.png')">
-        <img src = 'image/AfterTurn.png' width = "50" height = "50" onclick="setEffect('AfterTurn.png')">
-        <img src = 'image/Saien.png' width = "50" height = "50" onclick="setEffect('Saien.png')">
-        <img src = 'image/Idouji.png' width = "50" height = "50" onclick="setEffect('Idouji.png')"><br>
-        <img src = 'image/GenkiZoukaMukou.png' width = "50" height = "50" onclick="setEffect('GenkiZoukaMukou.png')">
-        <img src = 'image/TairyokuKaifukuMukou.png' width = "50" height = "50" onclick="setEffect('TairyokuKaifukuMukou.png')">
-        <img src = 'image/ShouhiTairyokuZouka.png' width = "50" height = "50" onclick="setEffect('ShouhiTairyokuZouka.png')">
-        <img src = 'image/ShouhiTairyokuTsuika.png' width = "50" height = "50" onclick="setEffect('ShouhiTairyokuTsuika.png')">
-        <img src = 'image/ScoreDown.png' width = "50" height = "50" onclick="setEffect('ScoreDown.png')">
-        <img src = 'image/Slump.png' width = "50" height = "50" onclick="setEffect('Slump.png')"><br>
-        <img src = 'image/Fuchou.png' width = "50" height = "50" onclick="setEffect('Fuchou.png')">
-        <img src = 'image/Kinchou.png' width = "50" height = "50" onclick="setEffect('Kinchou.png')">
-        <img src = 'image/Fuan.png' width = "50" height = "50" onclick="setEffect('Fuan.png')">
-        <img src = 'image/Yowaki.png' width = "50" height = "50" onclick="setEffect('Yowaki.png')">
-        <img src = 'image/ShishinKotei.png' width = "50" height = "50" onclick="setEffect('ShishinKotei.png')">
-        <img src = 'image/TefudaGenshou.png' width = "50" height = "50" onclick="setEffect('TefudaGenshou.png')"><br>
-        <img src = 'image/Kimagure.png' width = "50" height = "50" onclick="setEffect('Kimagere.png')">
-        <img src = 'image/CardShiyouFuka.png' width = "50" height = "50" onclick="setEffect('CardShiyouFuka.png')"><br>
-        <input type = "button" id = "Efreset" value = "リセット" onclick="efreset()"></input><br>
-
-
-
-        <div>
-            <h4>元気ON,OFF</h4>
-            <label for="genki-switch" class="toggle-label">
-                <div class="toggle-switch">
-                    <input type="checkbox" id="genki-switch" onclick="genkiswitch()"/>
-                    <div class="circle"></div>
-                    <div class="base"></div>
+                <label class="mult-control" title="2以上で「×N」を表示">
+                  <span aria-hidden="true">×</span>
+                  <input id="ipt-mult" type="number" min="1" max="999" value="1" aria-label="倍率（2以上で表示）">
+                </label>
+              </div>
+              <div id="status2Group" hidden>
+              <div class="label-row">
+                <h2 class="box-label">ステータス2</h2>
+                <label class="switch"><input id="status2-switch" type="checkbox"><span aria-hidden="true"></span><em>表示</em></label>
+              </div>
+              <div id="statusArea2" class="status-row is-disabled">
+                <div class="number-control">
+                  <button type="button" data-number-target="ipt-status2" data-delta="-100">−100</button><button type="button" data-number-target="ipt-status2" data-delta="-10">−10</button>
+                  <input id="ipt-status2" type="number" min="1" max="99999999" value="1" aria-label="ステータス2">
+                  <button type="button" data-number-target="ipt-status2" data-delta="10">＋10</button><button type="button" data-number-target="ipt-status2" data-delta="100">＋100</button>
                 </div>
-            </label>
+                <label class="mult-control" title="2以上で「×N」を表示">
+                  <span aria-hidden="true">×</span>
+                  <input id="ipt-mult2" type="number" min="1" max="999" value="1" aria-label="ステータス2の倍率（2以上で表示）">
+                </label>
+              </div>
+              </div>
+            </div>
 
-            <fieldset id="genkiArea" disabled="true">
-                <input type="number" max="999" min="1" value="1" id="ipt-genki" oninput="numcut('ipt-genki')"><br>
-                <input type="button" onclick="numPlus('ipt-genki',1)" value="+1">
-                <input type="button" onclick="numPlus('ipt-genki',10)" value="+10">
-                <input type="button" onclick="numPlus('ipt-genki',100)" value="+100"><br>
-                <input type="button" onclick="numMinus('ipt-genki',1)" value="-1">
-                <input type="button" onclick="numMinus('ipt-genki',10)" value="-10">
-                <input type="button" onclick="numMinus('ipt-genki',100)" value="-100">
-            </fieldset>
+            <div class="tab-panel" role="tabpanel" data-panel="desc" hidden>
+              <div class="label-row">
+                <h2 class="box-label">カード選択</h2>
+                <span id="stockCountLabel" class="count-label">0 / 5</span>
+              </div>
+              <div id="stockGrid" class="stock-grid" aria-live="polite"></div>
+              <div class="label-row"><h2 id="descHeading" class="box-label desc-heading">説明</h2></div>
+              <div id="descTabs" class="desc-tabs" role="tablist" aria-label="説明を編集するカード" hidden></div>
+              <textarea id="descText" class="text-area" aria-labelledby="descHeading" rows="6" maxlength="400" placeholder="例）パラメータ+12&#10;集中+2"></textarea>
+              <p class="hint-text desc-hint">「説明付き生成」でカードの右に表示されます</p>
+            </div>
+
+            <div class="tab-panel" role="tabpanel" data-panel="cost" hidden>
+              <div class="label-row"><h2 class="box-label">種類</h2></div>
+              <div id="costGrid" class="cost-grid"></div>
+              <div class="label-row"><h2 class="box-label">消費量</h2></div>
+              <div class="number-control">
+                <button type="button" data-number-target="ipt-shouhi" data-delta="-10">−10</button><button type="button" data-number-target="ipt-shouhi" data-delta="-1">−</button>
+                <input id="ipt-shouhi" type="number" min="0" max="999" value="0" aria-label="消費量">
+                <button type="button" data-number-target="ipt-shouhi" data-delta="1">＋</button><button type="button" data-number-target="ipt-shouhi" data-delta="10">＋10</button>
+              </div>
+            </div>
+          </div>
         </div>
+      </section>
 
-        <br>
-        <div>
-            <h4>ステータスON,OFF</h4>
-            <label for="status-switch" class="toggle-label">
-                <div class="toggle-switch">
-                    <input type="checkbox" id="status-switch" onclick="statusswitch()"/>
-                    <div class="circle"></div>
-                    <div class="base"></div>
-                </div>
-            </label>
-
-            <fieldset id="statusArea" disabled="true">
-                <input type="number" max="9999" min="1" value="1" id="ipt-status" oninput="numcut('ipt-status')"><br>
-                <input type="button" onclick="numPlus('ipt-status',1)" value="+1">
-                <input type="button" onclick="numPlus('ipt-status',10)" value="+10">
-                <input type="button" onclick="numPlus('ipt-status',100)" value="+100">
-                <input type="button" onclick="numPlus('ipt-status',1000)" value="+1k"><br>
-                <input type="button" onclick="numMinus('ipt-status',1)" value="-1">
-                <input type="button" onclick="numMinus('ipt-status',10)" value="-10">
-                <input type="button" onclick="numMinus('ipt-status',100)" value="-100">
-                <input type="button" onclick="numMinus('ipt-status',1000)" value="-1k">
-            </fieldset>
+      <section id="resultSection" class="result-section" hidden>
+        <div class="result-copy"><h2>完成</h2><p>長押しまたは「画像を保存」から保存できます。</p></div>
+        <div class="result-canvas-wrap"><canvas id="CardGenerateArea" width="300" height="300"></canvas></div>
+        <div class="result-actions">
+          <div class="result-buttons">
+            <button id="download" class="primary-button" type="button" disabled>画像を保存</button>
+            <button id="share" class="secondary-button" type="button">共有</button>
+          </div>
+          <label id="noteOption" class="note-option" hidden><input id="note-check" type="checkbox" checked>注釈を入れる</label>
         </div>
-        <br>
-        <div>
-            <h4>プラスON,OFF</h4>
-            <label for="plus-switch" class="toggle-label">
-                <div class="toggle-switch">
-                    <input type="checkbox" id="plus-switch" onclick="plusswitch()"/>
-                    <div class="circle"></div>
-                    <div class="base"></div>
-                </div>
-            </label>
-        </div>
-        <br>
-        <h4>消費</h4>
-        <img src = "image/GenkiShouhi.png" width="40" height="40" onclick="shouhi('GenkiShouhi.png',215)">
-        <img src = "image/TairyokuShouhiryou.png" width="40" height="40" onclick="shouhi('TairyokuShouhiryou.png',215)">
-        <img src = "image/Kouinshou.png" width="40" height="40" onclick="shouhi('Kouinshou.png',175)">
-        <img src = "image/Yaruki.png" width="40" height="40" onclick="shouhi('Yaruki.png',175)"><br>
-        <img src = "image/Kouchou.png" width="40" height="40" onclick="shouhi('Kouchou.png',175)">
-        <img src = "image/Zekkouchou.png" width="40" height="40" onclick="shouhi('Zekkouchou.png',175)">
-        <img src = "image/Shuchu.png" width="40" height="40" onclick="shouhi('Shuchu.png',175)">
-        <img src = "image/Zenryokuchi.png" width="40" height="40" onclick="shouhi('Zenryokuchi.png',175)"><br>
-        <div>
-            <input type="number" id="ipt-shouhi" max="99" min="0" value="0" oninput="numcut('ipt-shouhi')"><br>
-            <input type="button" onclick="numPlus('ipt-shouhi',1)" value="+1">
-            <input type="button" onclick="numPlus('ipt-shouhi',10)" value="+10"><br>
-            <input type="button" onclick="numMinus('ipt-shouhi',1)" value="-1">
-            <input type="button" onclick="numMinus('ipt-shouhi',10)" value="-10"><br>
-        </div><br>
-        <div class = "layer-wrap">
-            <canvas id = "NameArea" width = "300" height = "340" disabled = "true"></canvas>
-            <canvas id = "Background" width = "300" height = "300"></canvas>
-            <canvas id = "Frame" width = "300" height = "300"></canvas>
-            <canvas id = "Sotowaku" width = "292" height = "340"  style="border:4px solid #444e62" disabled = "true"></canvas>
-            <canvas id = "Effect1" width = "300" height = "300" ></canvas>
-            <canvas id = "Effect2" width = "300" height = "300" ></canvas>
-            <canvas id = "Effect3" width = "300" height = "300" ></canvas>
-            <canvas id = "Effect4" width = "300" height = "300" ></canvas>
-            <canvas id = "Effect5" width = "300" height = "300" ></canvas>
-            <canvas id = "Plus" width = "300" height = "300"></canvas>
-            <canvas id = "Genki" width = "300" height = "300"></canvas>
-            <canvas id = "Shouhi" width = "300" height = "300"></canvas>
-            <canvas id = "GenkiText" width="300" height="300"></canvas>
-            <canvas id = "ShouhiText" width="300" height="300"></canvas>
-            <canvas id = "StatusText" width="300" height="300"></canvas>
-        </div>
-            <br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br>
-    </section>
+      </section>
 
-    <section>
-        <h2>画像</h2>
-        <input type = "file" onchange= "ImgChange(this.files,'CardArea')"></input><br>
-        <input type = "button" id = "filereset" value = "リセット" onclick = "filereset()"></input><br>
-        <div class = "layer-wrap">
-            <canvas id = "kara" width = "300" height = "300"  style="border:4px solid"></canvas>
-            <canvas id = "CardArea" width = "300" height = "300"></canvas>
-        </div>
-        <br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br>
-        <input type = "button" id = "generate" value = "生成" onclick="Generate(cvname)"><br>
-        <input type = "button" id = "download" value = "ダウンロード" onclick="Download()"><br><br>
-        <div class="layer-wrap">
-            <canvas id = "CardGenerateArea" width="300" height="300"></canvas>
-            <canvas id = "CardGenerateAreaName" width="300" height="340" style="border:4px solid"></canvas>
-        </div>
-        <br>
-    </section>
+      <section class="notes-section">
+        <details>
+          <summary>このツールについて・使い方</summary>
+          <div class="notes-grid">
+            <div><h3>使い方</h3><ol><li>画像とフレーム（またはPアイテム）を選び、名前を入れる</li><li>効果アイコンや数値を設定する</li><li>カードを生成して画像を保存する</li></ol></div>
+            <div><h3>ご案内</h3><p>本ツールは非公式の二次創作サイトであり、公式とは関係ありません。素材は制作者による手書き・トレースです。</p></div>
+          </div>
+        </details>
+      </section>
+    </main>
 
-    <script>
-        var efpos = 1;
-        var efnum = 3;
-        var cvname = "cgnctx";
-        const posData = {
-            1:{id:"Effect1",y:228},
-            2:{id:"Effect2",y:163},
-            3:{id:"Effect3",y:98},
-            4:{id:"Effect4",y:93},
-            5:{id:"Effect5",y:88}
-        };
-
-        window.onload = function(){
-            var bgcvs = document.getElementById("Background");
-            var bgctx = bgcvs.getContext('2d');
-            var bgimg = new Image();
-            bgimg.src = "image/N_Back.png";
-            bgimg.onload = function(){
-                bgctx.drawImage(bgimg,0,0,300,300);
-            }
-
-            var frcvs = document.getElementById("Frame");
-            var frctx = frcvs.getContext('2d');
-            var frimg = new Image();
-            frimg.src = "image/N_A_Frame.png";
-            frimg.onload = function(){
-                frctx.drawImage(frimg,0,0,300,300);
-            }
-
-            var efcvs = document.getElementById("Effect1");
-            var efctx = efcvs.getContext('2d');
-            var efimg = new Image();
-            efimg.src = "image/Genki.png";
-            efimg.onload = function(){
-                efctx.drawImage(efimg,2,228,70,70);
-            }
-
-            var shcvs = document.getElementById("Shouhi");
-            var shctx = shcvs.getContext('2d');
-            var shimg = new Image();
-            shimg.src = "image/GenkiShouhi.png";
-            shimg.onload = function(){
-                shctx.drawImage(shimg,205,215,90,90);
-            }
-
-            var ship = document.getElementById('ipt-shouhi');
-            var shnum = Number(ship.value)* (-1);
-            var sscvs = document.getElementById("ShouhiText");
-            var ssctx = sscvs.getContext('2d');
-            ssctx.font ="bold 60px Arial";
-            ssctx.textAlign = "center";
-            ssctx.strokeStyle = "#666666";
-            ssctx.fillStyle = "#ffffff";
-            ssctx.lineWidth = "2";
-            ssctx.fillText(shnum,250,280);
-            ssctx.strokeText(shnum,250,280);
-
-            var cnt =document.getElementById("nametext");
-            var cncvs =document.getElementById("NameArea");
-            var cnctx =cncvs.getContext('2d');
-            cnctx.font ="bold 25px 'IBM Plex Sans JP'";
-            cnctx.fillStyle="#ffffff";
-            cnctx.fillRect(0,260,300,340);
-            cnctx.fillStyle = "#444e62";
-            cnctx.textAlign = 'center';
-            cnctx.fillText(cnt.value,150,330);
-
-            document.getElementById("effect1").classList.add("selected");
-        }
-
-        function nameswitch(){
-            var nasw=document.getElementById("name-switch");
-            var nacvs = document.getElementById("NameArea");
-            var nactx = nacvs.getContext('2d');
-            var stcvs = document.getElementById("Sotowaku");
-            var natxt=document.getElementById("nametext");
-            if (!(nasw.checked)){
-                cvname = "cgctx";
-            }
-            else{
-                cvname = "cgnctx";
-            }
-            natxt.disabled=!(natxt.disabled);
-            stcvs.disabled=!(stcvs.disabled);
-            
-        }
-
-        function ImgChange(files,CardArea){
-            var cacvs = document.getElementById("CardArea");
-            var cactx = cacvs.getContext('2d');
-            var reader = new FileReader();
-            reader.onload = function(event){
-                var gazo = new Image();
-                gazo.onload = function(){
-                    var gazoW = gazo.naturalWidth;
-                    var gazoH = gazo.naturalHeight;
-                    var 縦横比 = gazoH / gazoW;
-                    if(縦横比 <= 1){
-                        var afterW = 300;
-                        var after = 1 / gazoW;
-                        var afterH = after * gazoH;
-                    }
-                    else{
-                        var afterH = 300;
-                        var after = 1 / gazoH;
-                        var afterW = after * gazoW;
-                    }
-                    cactx.clearRect(0, 0, 300, 300);
-                    cactx.drawImage(gazo,0,0,300,300);
-                    cactx.clearRect(0, 0, 30, 30); //左上
-                    cactx.clearRect(270, 0, 30, 30); //右上
-                    cactx.clearRect(0, 270, 30, 30); //左下
-                    cactx.clearRect(270, 270, 30, 30); //右下
-                    cactx.clearRect(0, 0, 300, 2); //上
-                    cactx.clearRect(0, 298, 300, 2); //下
-                    cactx.clearRect(0, 0, 10, 300); //左
-                    cactx.clearRect(290, 0, 10, 300); //右
-                }
-                gazo.src = event.target.result;
-            }
-            reader.readAsDataURL(files[0]);
-        }
-
-        function filereset(){
-            var cacvs = document.getElementById("CardArea");
-            var cactx = cacvs.getContext('2d');
-            cactx.clearRect(0,0,300,300);
-        }
-
-        function Frame(frame,back){
-            var frcvs = document.getElementById("Frame");
-            var frctx = frcvs.getContext('2d');
-            var frimg = new Image();
-            frimg.src = `image/${frame}`;
-            frimg.onload = function(){
-                frctx.clearRect(0, 0, 300, 300);
-                frctx.drawImage(frimg,0,0,300,300);
-            }
-            var bgcvs = document.getElementById("Background");
-            var bgctx = bgcvs.getContext('2d');
-            var bgimg = new Image();
-            bgimg.src = `image/${back}`;
-            bgimg.onload = function(){
-                bgctx.clearRect(0, 0, 300, 300);
-                bgctx.drawImage(bgimg,0,0,300,300);
-            }
-        }
-
-        function setPos(pos){
-            efpos = pos;
-            document.getElementById("effect1").classList.remove("selected");
-            document.getElementById("effect2").classList.remove("selected");
-            document.getElementById("effect3").classList.remove("selected");
-            document.getElementById("effect4").classList.remove("selected");
-            document.getElementById("effect5").classList.remove("selected");
-
-            document.getElementById(`effect${pos}`).classList.add("selected");
-        }
-
-        function effNum(eNum){
-            efpos = 1;
-            efnum = eNum;
-
-            setPos(1);
-            efreset();
-
-            if(eNum==3){
-                document.getElementById("effect4").disabled = true;
-                document.getElementById("effect5").disabled = true;
-                posData[2].y = 163;
-                posData[3].y = 98;
-            }
-            else if(eNum==4){
-                document.getElementById("effect4").disabled = false;
-                document.getElementById("effect5").disabled = true;
-                posData[2].y = 183;
-                posData[3].y = 138;
-                posData[4].y = 93;
-            }
-            else{
-                document.getElementById("effect4").disabled = false;
-                document.getElementById("effect5").disabled = false;
-                posData[2].y = 193;
-                posData[3].y = 158;
-                posData[4].y = 123;
-                posData[5].y = 88;
-            }
-        }
-
-        function setEffect(Name){
-            const efimg = new Image();
-            efimg.src = `image/${Name}`;
-            const pos = posData[efpos];
-            if(!pos) return;
-
-            const efcvs = document.getElementById(pos.id);
-            const efctx = efcvs.getContext("2d");
-
-            efimg.onload = function(){
-                efctx.clearRect(0, 0, 300, 300);
-                efctx.drawImage(efimg,2,pos.y,70,70);
-            }
-        }
-       
-        function efreset(){
-            var ef1cvs = document.getElementById("Effect1");
-            var ef1ctx = ef1cvs.getContext('2d');
-            ef1ctx.clearRect(0, 0, 300, 300);
-
-            var ef2cvs = document.getElementById("Effect2");
-            var ef2ctx = ef2cvs.getContext('2d');
-            ef2ctx.clearRect(0, 0, 300, 300);
-
-            var ef3cvs = document.getElementById("Effect3");
-            var ef3ctx = ef3cvs.getContext('2d');
-            ef3ctx.clearRect(0, 0, 300, 300);
-
-            var ef4cvs = document.getElementById("Effect4");
-            var ef4ctx = ef4cvs.getContext('2d');
-            ef4ctx.clearRect(0, 0, 300, 300);
-            
-            var ef5cvs = document.getElementById("Effect5");
-            var ef5ctx = ef5cvs.getContext('2d');
-            ef5ctx.clearRect(0, 0, 300, 300);
-        }
-
-        function plusswitch(){
-            var plsw=document.getElementById("plus-switch");
-            const plimg = new Image;
-            var plcvs = document.getElementById("Plus");
-            var plctx = plcvs.getContext('2d');
-            if(!(plsw.checked)){
-                plctx.clearRect(0,0,300,300);
-                plsw = 0;
-            }
-            else{
-                plimg.src = "image/Plus.png";
-                plimg.onload = function(){
-                    plctx.drawImage(plimg,235,105,60,60);
-                }
-                plsw = 1;
-            }
-            namechange();
-        }
-
-        function genkiswitch(){
-            var gecvs = document.getElementById("Genki");
-            var gectx = gecvs.getContext('2d');
-            var gsw = document.getElementById('genki-switch');
-            var gipt = document.getElementById("ipt-genki");
-            var gtcvs = document.getElementById("GenkiText");
-            var gtctx = gtcvs.getContext('2d');
-            var garea = document.getElementById("genkiArea");
-            
-            if(!(gsw.checked)){
-                gectx.clearRect(0, 0, 300, 300);
-                gtctx.clearRect(0, 0, 300, 300);
-            }
-            else{
-                var geimg = new Image();
-                geimg.src = "image/GenkiTsuika.png";
-                geimg.onload = function(){
-                    gectx.drawImage(geimg,205,5,90,90);
-                }
-                gtctx.font = ("bold 60px Arial");
-                gtctx.textAlign = "center";
-                gtctx.fillStyle = "#ffffff";
-                gtctx.lineWidth = "2";
-                gtctx.clearRect(0,0,300,300);
-                gtctx.fillText(gipt.value,250,70);
-                gtctx.strokeText(gipt.value,250,70);
-            } 
-            garea.disabled = !(garea.disabled);
-        }
-
-        function namechange(){
-            var plsw = document.getElementById("plus-switch");
-            var cnt =document.getElementById("nametext");
-            var cncvs =document.getElementById("NameArea");
-            var cnctx =cncvs.getContext('2d');
-            cnctx.font ="bold 25px 'IBM Plex Sans JP'";
-            cnctx.fillStyle="#fff";
-            cnctx.fillRect(0,260,298,340);
-            cnctx.fillStyle = "#444e62";
-            cnctx.textAlign = 'center';
-            if(plsw.checked){
-                cnctx.fillText(cnt.value + "+",150,330);
-            }
-            else{
-                cnctx.fillText(cnt.value,150,330);
-            }
-        }
-
-        function statusswitch(){
-            var stsw = document.getElementById("status-switch");
-            var stArea=document.getElementById("statusArea");
-            var stip=document.getElementById("ipt-status");
-            var stcvs = document.getElementById("StatusText");
-            var stctx = stcvs.getContext('2d');
-            
-            if(!(stsw.checked)){
-                stctx.clearRect(0, 0, 300, 300);
-                stsw = 0;
-            }
-            else{
-                stctx.font = "bold 80px Arial"
-                stctx.textAlign = "left";
-                stctx.strokeStyle = "#ffffff";
-                stctx.fillStyle = "#666666";
-                stctx.lineWidth = "3";
-                stctx.clearRect(0,0,300,300);
-                stctx.fillText(stip.value,1,70);
-                stctx.strokeText(stip.value,1,70);
-                stsw = 1;
-            }
-            stArea.disabled=!(stArea.disabled);
-        }
-
-        function shouhi(name,pos){
-            var shcvs = document.getElementById("Shouhi");
-            var shctx = shcvs.getContext('2d');
-            var shimg = new Image();
-            shimg.src = `image/${name}`;
-            shimg.onload = function(){
-                shctx.clearRect(0,0,300,300);
-                shctx.drawImage(shimg,205,pos,90,90);
-            }
-        }
-    
-        function genkitsuika(){
-            var gsw = document.getElementById('genki-switch');
-            var gipt = document.getElementById("ipt-genki");
-            var gtcvs = document.getElementById("GenkiText");
-            var gtctx = gtcvs.getContext('2d');
-            gtctx.font = ("bold 60px Arial");
-            gtctx.textAlign = "center";
-            gtctx.fillStyle = "#ffffff";
-            gtctx.lineWidth = "2";
-            
-            if(gsw.checked){
-                gtctx.clearRect(0,0,300,300);
-                gtctx.fillText(gipt.value,250,70);
-                gtctx.strokeText(gipt.value,250,70);
-            }
-        }
-
-        function cost(){
-            var ship = document.getElementById("ipt-shouhi");
-            var shnum = Number(ship.value)*(-1);
-            var sscvs = document.getElementById("ShouhiText");
-            var ssctx = sscvs.getContext('2d');
-            ssctx.font =("bold 60px Arial");
-            ssctx.textAlign = "center";
-            ssctx.fillStyle = "#ffffff";
-            ssctx.lineWidth = "2";
-            ssctx.clearRect(0,0,300,300);
-            ssctx.fillText(shnum,250,280);
-            ssctx.strokeText(shnum,250,280);
-        }
-
-        function statusup(){
-            var stsw=document.getElementById("status-switch");
-            var stip = document.getElementById("ipt-status");
-            var stcvs = document.getElementById("StatusText");
-            var stctx = stcvs.getContext('2d');
-            stctx.font = "bold 80px Arial"
-            stctx.textAlign = "left";
-            stctx.strokeStyle = "#ffffff";
-            stctx.fillStyle = "#666666";
-            stctx.lineWidth = "3";
-            
-            if(stsw.checked){
-                stctx.clearRect(0,0,300,300);
-                stctx.fillText(stip.value,3,70);
-                stctx.strokeText(stip.value,3,70);
-            }
-        }
-
-        function numcut(ipt){
-            var num=document.getElementById(`${ipt}`);
-            var numVal=Number(num.value);
-            var numMax=Number(num.max);
-            var numMin=Number(num.min);
-            if(numVal>numMax){
-                num.value=numMax;
-            }
-            else if(numVal<numMin){
-                num.value=numMin;
-            }
-            genkitsuika();
-            statusup();
-            cost();
-        }
-
-        function numPlus(tar,num){
-            var target=document.getElementById(`${tar}`);
-            target.value = (Number(target.value) + Number(num));
-            numcut(tar);
-        }
-
-        function numMinus(tar,num){
-            var target=document.getElementById(`${tar}`);
-            target.value = (Number(target.value) - Number(num));
-            numcut(tar);
-        }
-
-        var gip= document.getElementById("ipt-genki");
-        gip.addEventListener('input',genkitsuika);
-
-        var stin = document.getElementById("ipt-status");
-        stin.addEventListener('input',statusup);
-
-        var ship = document.getElementById('ipt-shouhi');
-        ship.addEventListener('input',cost);
-
-        var ntc = document.getElementById("nametext");
-        ntc.addEventListener('input',namechange);
-
-        
-
-        function Generate(){
-            var bgcvs =document.getElementById("Background");
-            var bgctx = bgcvs.getContext('2d');
-
-            var cacvs = document.getElementById("CardArea");
-            var cactx = cacvs.getContext('2d');
-
-            var frcvs = document.getElementById("Frame");
-            var frctx = frcvs.getContext('2d');
-
-            var ef1cvs = document.getElementById("Effect1");
-            var ef1ctx = ef1cvs.getContext('2d');
-
-            var ef2cvs = document.getElementById("Effect2");
-            var ef2ctx = ef2cvs.getContext('2d');
-
-            var ef3cvs = document.getElementById("Effect3");
-            var ef3ctx = ef3cvs.getContext('2d');
-
-            var ef4cvs = document.getElementById("Effect4");
-            var ef4ctx = ef4cvs.getContext('2d');
-
-            var ef5cvs = document.getElementById("Effect5");
-            var ef5ctx = ef5cvs.getContext('2d');
-
-            var plcvs = document.getElementById("Plus");
-            var plctx = ef3cvs.getContext('2d');
-
-            var gecvs = document.getElementById("Genki");
-            var gectx = gecvs.getContext('2d');
-
-            var gtcvs = document.getElementById("GenkiText");
-            var gtctx = gtcvs.getContext('2d');
-
-            var shcvs = document.getElementById("Shouhi");
-            var shctx = shcvs.getContext('2d');
-
-            var sscvs = document.getElementById("ShouhiText");
-            var ssctx = sscvs.getContext('2d');
-
-            var cgcvs = document.getElementById("CardGenerateArea");
-            var cgctx = cgcvs.getContext('2d');
-
-            var cgncvs = document.getElementById("CardGenerateAreaName");
-            var cgnctx = cgncvs.getContext('2d');
-
-            var stcvs =document.getElementById("StatusText");
-            var stctx = stcvs.getContext('2d');
-
-            var nacvs =document.getElementById("NameArea");
-            var nactx = nacvs.getContext('2d');
-
-            var nasw = document.getElementById("name-switch");
-            
-
-            // var cvs =document.getElementById("");
-            // var ctx = cvs.getContext('2d');
-
-
-            cgctx.clearRect(0,0,300,300);
-            cgnctx.clearRect(0,0,300,340);
-            if(nasw.checked){
-                cgnctx.drawImage(createImage(nacvs),0,0);
-                cgnctx.drawImage(createImage(bgcvs),0,0);
-                cgnctx.drawImage(createImage(cacvs),0,0);
-                cgnctx.drawImage(createImage(frcvs),0,0);
-                cgnctx.drawImage(createImage(ef1cvs),0,0);
-                cgnctx.drawImage(createImage(ef2cvs),0,0);
-                cgnctx.drawImage(createImage(ef3cvs),0,0);
-                cgnctx.drawImage(createImage(ef4cvs),0,0);
-                cgnctx.drawImage(createImage(ef5cvs),0,0);
-                cgnctx.drawImage(createImage(plcvs),0,0);
-                cgnctx.drawImage(createImage(gecvs),0,0);
-                cgnctx.drawImage(createImage(gtcvs),0,0);
-                cgnctx.drawImage(createImage(shcvs),0,0);
-                cgnctx.drawImage(createImage(sscvs),0,0);
-                cgnctx.drawImage(createImage(stcvs),0,0);
-            }
-            else{
-                cgctx.drawImage(createImage(bgcvs),0,0);
-                cgctx.drawImage(createImage(cacvs),0,0);
-                cgctx.drawImage(createImage(frcvs),0,0);
-                cgctx.drawImage(createImage(ef1cvs),0,0);
-                cgctx.drawImage(createImage(ef2cvs),0,0);
-                cgctx.drawImage(createImage(ef3cvs),0,0);
-                cgctx.drawImage(createImage(ef4cvs),0,0);
-                cgctx.drawImage(createImage(ef5cvs),0,0);
-                cgctx.drawImage(createImage(plcvs),0,0);
-                cgctx.drawImage(createImage(gecvs),0,0);
-                cgctx.drawImage(createImage(gtcvs),0,0);
-                cgctx.drawImage(createImage(shcvs),0,0);
-                cgctx.drawImage(createImage(sscvs),0,0);
-                cgctx.drawImage(createImage(stcvs),0,0);
-            }
-        }
-
-        var createImage = function(cvs){
-            var ctimg = new Image();
-            ctimg.src = cvs.toDataURL("image/png");
-            return ctimg;
-        }
-
-        function Download(){
-            var nasw=document.getElementById("name-switch");
-            if(nasw.checked){
-                var docvs = document.getElementById("CardGenerateAreaName");
-            }
-            else{
-                var docvs = document.getElementById("CardGenerateArea");
-            }
-            let link = document.createElement("a");
-            link.href = docvs.toDataURL("image/png");
-            link.download = "OriginalCard.png"
-            link.click();
-        }
-    </script>
-
-</body>
+    <footer><p>非公式ファンツール</p><a href="https://github.com/ketchagon/gakumascardmaker" target="_blank" rel="noopener noreferrer">GitHub ↗</a></footer>
+    <dialog id="shareDialog" class="share-dialog" aria-labelledby="shareTitle">
+      <h2 id="shareTitle">投稿の前に</h2>
+      <p>画像は自動で添付されません。<br>先に画像を保存してください。</p>
+      <div class="share-dialog-actions">
+        <button id="shareCancel" class="secondary-button" type="button">キャンセル</button>
+        <button id="shareOpen" class="primary-button" type="button">Xを開く</button>
+      </div>
+    </dialog>
+    <script src="./js/image-save-helper.js"></script>
+    <script src="./js/app.js"></script>
+  </body>
+</html>
