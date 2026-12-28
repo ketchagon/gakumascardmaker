@@ -100,8 +100,7 @@ label {
   font-weight: 700;
 }
 
-.text-button,
-.subtle-button {
+.text-button {
   padding: 0;
   border: 0;
   background: none;
@@ -110,8 +109,7 @@ label {
   font-size: 0.78rem;
 }
 
-.text-button:hover,
-.subtle-button:hover {
+.text-button:hover {
   color: var(--accent);
 }
 
@@ -323,12 +321,18 @@ label {
   text-align: center;
 }
 
+.upload-box[hidden],
+.current-image[hidden] {
+  display: none;
+}
+
+.file-input:focus-visible + .upload-box,
 .upload-box:hover {
   border-color: var(--accent);
   background: var(--accent-weak);
 }
 
-.upload-box input {
+.file-input {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -346,9 +350,26 @@ label {
   font-size: 0.74rem;
 }
 
-.subtle-button {
-  display: block;
-  margin: 10px 0 0 auto;
+.current-image {
+  display: grid;
+  gap: 12px;
+}
+
+.current-image canvas {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.current-image .text-button {
+  justify-self: center;
+}
+
+.current-image-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
 }
 
 /* Tiles */
@@ -366,6 +387,10 @@ label {
 .icon-grid {
   grid-template-columns: repeat(auto-fill, minmax(62px, 1fr));
   gap: 8px;
+}
+
+/* Kept apart from the grid: Safari squeezes the rows of a grid that has a height limit. */
+.icon-scroll {
   max-height: 360px;
   padding: 3px;
   overflow-y: auto;
@@ -495,10 +520,6 @@ label {
 .text-input:focus,
 .text-area:focus {
   border-color: var(--accent);
-}
-
-.text-input:disabled {
-  background: var(--bg);
 }
 
 /* Selected effects */
@@ -1020,36 +1041,88 @@ footer a:hover {
   color: #fff;
 }
 
-.share-dialog {
+.modal {
   width: min(420px, calc(100vw - 32px));
   padding: 20px;
   border: 0;
   border-radius: var(--radius);
 }
 
-.share-dialog::backdrop {
+.modal::backdrop {
   background: rgba(0, 0, 0, 0.5);
 }
 
-.share-dialog h2 {
+.modal h2 {
   margin: 0 0 8px;
   font-size: 1.05rem;
 }
 
-.share-dialog p {
+.modal p {
   margin: 0;
   font-size: 0.9rem;
 }
 
-.share-dialog-actions {
+.modal-actions {
   display: flex;
   justify-content: flex-end;
   gap: 10px;
   margin-top: 18px;
 }
 
-.share-dialog-actions button {
-  min-width: 120px;
+.modal-actions button:not(.text-button) {
+  min-width: 110px;
+}
+
+.modal-actions .text-button {
+  margin-right: auto;
+}
+
+.crop-canvas {
+  display: block;
+  width: 100%;
+  border-radius: var(--radius);
+  background: #ddd;
+  cursor: grab;
+  touch-action: none;
+}
+
+.crop-canvas:active {
+  cursor: grabbing;
+}
+
+.crop-zoom {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.crop-zoom input {
+  flex: 1;
+  min-width: 0;
+  height: 6px;
+  border-radius: 3px;
+  appearance: none;
+  background: var(--line);
+  cursor: pointer;
+}
+
+.crop-zoom input::-webkit-slider-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  appearance: none;
+  background: var(--accent);
+}
+
+.crop-zoom input::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
 }
 
 /* Responsive */

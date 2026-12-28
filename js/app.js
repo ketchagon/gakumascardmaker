@@ -73,6 +73,7 @@
     selectedCost: costOptions[0][0],
     resultRows: null, // rows of the shown description image, null for a plain card
     userImage: null,
+    crops: {}, // position and zoom of the image, kept separately for skill cards and P items
     stock: [],
     stockSelected: [],
     stockId: 0,
@@ -232,7 +233,6 @@
     const context = canvasContext("NameArea");
     const enabled = byId("name-switch").checked;
     byId("editorCanvas").classList.toggle("has-name", enabled);
-    byId("nametext").disabled = !enabled;
     context.clearRect(0, 0, 300, 340);
     renderDescHeading();
     if (!enabled) return;
@@ -437,43 +437,177 @@
     const reader = new FileReader();
     reader.onload = async () => {
       state.userImage = await loadImage(reader.result);
+      state.crops = {};
+      renderImagePanel();
       renderCardImage();
     };
     reader.readAsDataURL(file);
   }
 
-  // Inner window of the P item frame (300px canvas).
-  const P_ITEM_WINDOW = { offset: 25, size: 250 };
+  function renderImagePanel() {
+    byId("uploadBox").hidden = Boolean(state.userImage);
+    byId("currentImage").hidden = !state.userImage;
+  }
 
-  // P items: the whole image is fitted inside the window, over the pink background.
-  // Skill cards: draws the uploaded image cropped to a square, then masks it with the card shape
-  // (the background image has transparent rounded corners).
+  // Where the image goes on the 300px canvas. Skill cards: it covers the whole card.
+  // P items: it is fitted inside the frame's inner window, over the pink background.
+  const IMAGE_AREAS = {
+    skill: { offset: 0, size: 300, fit: Math.max, minZoom: 1 },
+    pItem: { offset: 25, size: 250, fit: Math.min, minZoom: 0.5 },
+  };
+  const MAX_ZOOM = 4;
+  const imageMode = () => (isPItem() ? "pItem" : "skill");
+  const currentCrop = () => state.crops[imageMode()] ?? { zoom: 1, x: 0, y: 0 };
+
+  // Keeps the zoom in range and the image from being dragged out of its area.
+  // x and y are the distance (300px canvas) between the centres of the image and the area.
+  function clampCrop({ zoom, x, y }) {
+    const { size, fit, minZoom } = IMAGE_AREAS[imageMode()];
+    const { naturalWidth, naturalHeight } = state.userImage;
+    const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+    const safeZoom = clamp(zoom, minZoom, MAX_ZOOM);
+    const scale = fit(size / naturalWidth, size / naturalHeight) * safeZoom;
+    const limitX = Math.abs(naturalWidth * scale - size) / 2;
+    const limitY = Math.abs(naturalHeight * scale - size) / 2;
+    return { zoom: safeZoom, x: clamp(x, -limitX, limitX), y: clamp(y, -limitY, limitY), scale };
+  }
+
+  function imageRect(crop) {
+    const { offset, size } = IMAGE_AREAS[imageMode()];
+    const width = state.userImage.naturalWidth * crop.scale;
+    const height = state.userImage.naturalHeight * crop.scale;
+    const centre = offset + size / 2;
+    return [centre + crop.x - width / 2, centre + crop.y - height / 2, width, height];
+  }
+
+  // Skill card images are masked with the card shape (the background has transparent rounded corners).
   function renderCardImage() {
     const context = canvasContext("CardArea");
     context.clearRect(0, 0, 300, 300);
-    const image = state.userImage;
-    if (!image) return;
-    if (isPItem()) {
-      const { offset, size } = P_ITEM_WINDOW;
-      const scale = Math.min(size / image.naturalWidth, size / image.naturalHeight);
-      const width = image.naturalWidth * scale;
-      const height = image.naturalHeight * scale;
-      context.drawImage(image, offset + (size - width) / 2, offset + (size - height) / 2, width, height);
-      return;
-    }
-    const sourceSize = Math.min(image.naturalWidth, image.naturalHeight);
-    const sourceX = (image.naturalWidth - sourceSize) / 2;
-    const sourceY = (image.naturalHeight - sourceSize) / 2;
-    context.drawImage(image, sourceX, sourceY, sourceSize, sourceSize, 0, 0, 300, 300);
+    if (!state.userImage) return;
+    renderImageThumb();
+    const { offset, size } = IMAGE_AREAS[imageMode()];
+    context.save();
+    context.beginPath();
+    context.rect(offset, offset, size, size);
+    context.clip();
+    context.drawImage(state.userImage, ...imageRect(clampCrop(currentCrop())));
+    context.restore();
+    if (isPItem()) return;
     context.globalCompositeOperation = "destination-in";
     context.drawImage(byId("Background"), 0, 0);
     context.globalCompositeOperation = "source-over";
   }
 
+  // The photo in the image tab: a landscape band across the middle of what is on the card.
+  function renderImageThumb() {
+    const { offset, size } = IMAGE_AREAS[imageMode()];
+    const { width, height } = byId("currentImageThumb");
+    const context = canvasContext("currentImageThumb");
+    const scale = width / size;
+    context.clearRect(0, 0, width, height);
+    context.save();
+    context.translate(-offset * scale, height / 2 - (offset + size / 2) * scale);
+    context.scale(scale, scale);
+    context.drawImage(byId("Background"), 0, 0);
+    context.drawImage(state.userImage, ...imageRect(clampCrop(currentCrop())));
+    context.restore();
+  }
+
   function clearUserImage() {
     state.userImage = null;
-    canvasContext("CardArea").clearRect(0, 0, 300, 300);
+    state.crops = {};
+    renderImagePanel();
+    renderCardImage();
     byId("cardImageInput").value = "";
+  }
+
+  // Position dialog: edits a copy of the crop, applied to the card with 決定.
+  const CROP_CARD = { offset: 80, size: 520 }; // the card inside the 680px dialog canvas
+  let cropDraft = null;
+
+  function openCrop() {
+    byId("cropZoom").min = IMAGE_AREAS[imageMode()].minZoom;
+    setCropDraft(currentCrop());
+    byId("cropDialog").showModal();
+  }
+
+  function setCropDraft(crop) {
+    cropDraft = clampCrop(crop);
+    byId("cropZoom").value = cropDraft.zoom;
+    const context = canvasContext("cropCanvas");
+    const { offset, size } = CROP_CARD;
+    context.clearRect(0, 0, 680, 680);
+    context.save();
+    context.translate(offset, offset);
+    context.scale(size / 300, size / 300);
+    context.drawImage(byId("Background"), 0, 0);
+    context.drawImage(state.userImage, ...imageRect(cropDraft));
+    context.restore();
+    // The part of the image outside the card stays visible, but darker (the edge is hidden under the frame).
+    context.fillStyle = "rgba(0, 0, 0, 0.55)";
+    context.beginPath();
+    context.rect(0, 0, 680, 680);
+    context.roundRect(offset + 4, offset + 4, size - 8, size - 8, 44);
+    context.fill("evenodd");
+    context.drawImage(byId("Frame"), offset, offset, size, size);
+  }
+
+  // Zooms around the centre of the card.
+  function zoomCrop(zoom) {
+    const next = clampCrop({ ...cropDraft, zoom }).zoom;
+    const ratio = next / cropDraft.zoom;
+    setCropDraft({ zoom: next, x: cropDraft.x * ratio, y: cropDraft.y * ratio });
+  }
+
+  function applyCrop() {
+    state.crops[imageMode()] = cropDraft;
+    renderCardImage();
+    byId("cropDialog").close();
+  }
+
+  function bindCropEvents() {
+    const canvas = byId("cropCanvas");
+    const pointers = new Map();
+    const centre = () => {
+      const points = [...pointers.values()];
+      return {
+        x: points.reduce((sum, point) => sum + point.x, 0) / points.length,
+        y: points.reduce((sum, point) => sum + point.y, 0) / points.length,
+        spread: points.length > 1 ? Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y) : 0,
+      };
+    };
+    canvas.addEventListener("pointerdown", (event) => {
+      canvas.setPointerCapture(event.pointerId);
+      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    });
+    canvas.addEventListener("pointermove", (event) => {
+      if (!pointers.has(event.pointerId)) return;
+      const before = centre();
+      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      const after = centre();
+      if (before.spread && after.spread) zoomCrop(cropDraft.zoom * (after.spread / before.spread));
+      // Screen pixels to card pixels.
+      const ratio = (680 / canvas.clientWidth) * (300 / CROP_CARD.size);
+      setCropDraft({
+        ...cropDraft,
+        x: cropDraft.x + (after.x - before.x) * ratio,
+        y: cropDraft.y + (after.y - before.y) * ratio,
+      });
+    });
+    ["pointerup", "pointercancel"].forEach((type) => {
+      canvas.addEventListener(type, (event) => pointers.delete(event.pointerId));
+    });
+    canvas.addEventListener("wheel", (event) => {
+      event.preventDefault();
+      zoomCrop(cropDraft.zoom * Math.exp(-event.deltaY * 0.001));
+    }, { passive: false });
+    byId("cropZoom").addEventListener("input", (event) => zoomCrop(Number(event.target.value)));
+    byId("cropOpen").addEventListener("click", openCrop);
+    byId("cropReset").addEventListener("click", () => setCropDraft({ zoom: 1, x: 0, y: 0 }));
+    byId("cropCancel").addEventListener("click", () => byId("cropDialog").close());
+    byId("cropApply").addEventListener("click", applyCrop);
+    byId("cropDialog").addEventListener("close", () => pointers.clear());
   }
 
   // Composites every layer into one card image.
@@ -893,7 +1027,9 @@
       input.dispatchEvent(new Event("input"));
     });
     byId("cardImageInput").addEventListener("change", (event) => loadUserImage(event.target.files[0]));
+    byId("imageChange").addEventListener("click", () => byId("cardImageInput").click());
     byId("imageReset").addEventListener("click", clearUserImage);
+    bindCropEvents();
     byId("effectReset").addEventListener("click", clearEffects);
     byId("name-switch").addEventListener("change", renderName);
     byId("nametext").addEventListener("input", renderName);

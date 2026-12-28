@@ -90,23 +90,30 @@
 
             <div class="tab-panel is-active" role="tabpanel" data-panel="image">
               <div class="label-row"><h2 class="box-label">画像</h2></div>
-              <label class="upload-box" for="cardImageInput">
-                <input id="cardImageInput" type="file" accept="image/*">
+              <input id="cardImageInput" class="file-input" type="file" accept="image/*" aria-label="画像を選択">
+              <label id="uploadBox" class="upload-box" for="cardImageInput">
                 <span><b>画像を選択</b><small>正方形に近い画像がおすすめです</small></span>
               </label>
-              <button id="imageReset" class="subtle-button" type="button">画像を削除</button>
+              <div id="currentImage" class="current-image" hidden>
+                <canvas id="currentImageThumb" width="1200" height="800" role="img" aria-label="使用中の画像"></canvas>
+                <div class="current-image-actions">
+                  <button id="cropOpen" class="primary-button" type="button">トリミング</button>
+                  <button id="imageChange" class="secondary-button" type="button">画像変更</button>
+                </div>
+                <button id="imageReset" class="text-button" type="button">画像を削除</button>
+              </div>
             </div>
 
             <div class="tab-panel" role="tabpanel" data-panel="frame" hidden>
-              <div class="label-row"><h2 class="box-label">フレーム</h2></div>
-              <div id="frameGrid" class="frame-grid" aria-label="フレーム一覧"></div>
-              <div class="label-row"><h2 class="box-label">Pアイテム</h2></div>
-              <div id="pItemGrid" class="frame-grid" aria-label="Pアイテム枠一覧"></div>
               <div class="label-row">
                 <h2 class="box-label">カード名</h2>
                 <label class="switch"><input id="name-switch" type="checkbox"><span aria-hidden="true"></span><em>表示</em></label>
               </div>
-              <input id="nametext" class="text-input" type="text" maxlength="18" placeholder="カード名を入力" disabled>
+              <input id="nametext" class="text-input" type="text" maxlength="18" placeholder="カード名を入力">
+              <div class="label-row"><h2 class="box-label">フレーム</h2></div>
+              <div id="frameGrid" class="frame-grid" aria-label="フレーム一覧"></div>
+              <div class="label-row"><h2 class="box-label">Pアイテム</h2></div>
+              <div id="pItemGrid" class="frame-grid" aria-label="Pアイテム枠一覧"></div>
             </div>
 
             <div class="tab-panel" role="tabpanel" data-panel="effect" hidden>
@@ -119,7 +126,7 @@
                   <button id="effectReset" class="text-button" type="button">すべて外す</button>
                 </div>
                 <div id="effectTray" class="effect-tray" aria-live="polite"></div>
-                <div id="effectGrid" class="icon-grid" aria-label="効果アイコン一覧"></div>
+                <div class="icon-scroll"><div id="effectGrid" class="icon-grid" aria-label="効果アイコン一覧"></div></div>
               </div>
             </div>
 
@@ -217,10 +224,20 @@
     </main>
 
     <footer><p>非公式ファンツール</p><a href="https://github.com/ketchagon/gakumascardmaker" target="_blank" rel="noopener noreferrer">GitHub ↗</a></footer>
-    <dialog id="shareDialog" class="share-dialog" aria-labelledby="shareTitle">
+    <dialog id="cropDialog" class="modal" aria-labelledby="cropTitle">
+      <h2 id="cropTitle">トリミング</h2>
+      <canvas id="cropCanvas" class="crop-canvas" width="680" height="680"></canvas>
+      <label class="crop-zoom">拡大<input id="cropZoom" type="range" max="4" step="0.01"></label>
+      <div class="modal-actions">
+        <button id="cropReset" class="text-button" type="button">元に戻す</button>
+        <button id="cropCancel" class="secondary-button" type="button">キャンセル</button>
+        <button id="cropApply" class="primary-button" type="button">決定</button>
+      </div>
+    </dialog>
+    <dialog id="shareDialog" class="modal" aria-labelledby="shareTitle">
       <h2 id="shareTitle">投稿の前に</h2>
       <p>画像は自動で添付されません。<br>先に画像を保存してください。</p>
-      <div class="share-dialog-actions">
+      <div class="modal-actions">
         <button id="shareCancel" class="secondary-button" type="button">キャンセル</button>
         <button id="shareOpen" class="primary-button" type="button">Xを開く</button>
       </div>
