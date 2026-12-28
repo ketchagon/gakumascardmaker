@@ -477,13 +477,6 @@
     context.clearRect(0, 0, target.width, target.height);
     if (hasName) context.drawImage(byId("NameArea"), 0, 0);
     layers.forEach((id) => context.drawImage(byId(id), 0, 0));
-    if (hasName) {
-      context.strokeStyle = "#444e62";
-      context.lineWidth = 8;
-      context.strokeRect(4, 4, 292, 332);
-      // The plus sits on top of the outer border.
-      context.drawImage(byId("Plus"), 0, 0);
-    }
     return target;
   }
 
@@ -808,7 +801,13 @@
     byId("resultSection").scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
-  const imageFileName = () => `gakumas-skill-card-${Date.now()}.png`;
+  // gakumas-skill-card-YYYYMMDD-HHmm.png
+  function imageFileName() {
+    const now = new Date();
+    const pad = (value) => String(value).padStart(2, "0");
+    const date = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}`;
+    return `gakumas-skill-card-${date}-${pad(now.getHours())}${pad(now.getMinutes())}.png`;
+  }
 
   async function downloadCard() {
     if (!state.generatedCanvas) generateCard();
