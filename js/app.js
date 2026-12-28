@@ -327,15 +327,14 @@
 
   // Measured against in-game cards (300px canvas). Outline is drawn behind the fill.
   // Numbers wider than maxWidth are scaled down evenly, keeping their vertical centre.
-  // The minus sign keeps its size so its white part does not get eaten by the outline.
-  // minus: the game's minus sign is drawn by hand: a flat bar whose right end is cut on a slant
-  // (top edge longer than bottom edge), with a gap before the digits.
+  // minus: width and centre of the font's minus at this size, the gap to the digits,
+  // and how far above the baseline the game puts its centre.
   const NUMBER_STYLES = {
     status: { x: 4, y: 67, size: 64, align: "left", fill: "#575757", stroke: "#fff", width: 7, maxWidth: Infinity },
     genki: { x: 252.5, y: 65, size: 49, align: "center", fill: "#fff", stroke: "#1e2034", width: 6, maxWidth: 86 },
     cost: {
       x: 252, y: 274, size: 46, align: "center", fill: "#fff", stroke: "#1e2034", width: 6, maxWidth: 96, maxRight: 298,
-      minus: { top: 21, bottom: 17.5, height: 8, gap: 12, rise: 14.3 },
+      minus: { width: 23.5, center: 19, gap: 9.5, rise: 14.3 },
     },
   };
 
@@ -345,12 +344,11 @@
     if (minus) text = text.slice(1);
     context.save();
     context.font = `700 ${style.size}px "GkmsNumFont", sans-serif`;
-    // The minus bar has a fixed width; only the gap and the digits scale.
-    const fixedWidth = minus ? minus.top : 0;
-    const scalableWidth = context.measureText(text).width + (minus ? minus.gap : 0);
+    const minusWidth = minus ? minus.width + minus.gap : 0;
+    const fullWidth = minusWidth + context.measureText(text).width;
     let size = style.size;
-    if (fixedWidth + scalableWidth > style.maxWidth) {
-      size = style.size * ((style.maxWidth - fixedWidth) / scalableWidth);
+    if (fullWidth > style.maxWidth) {
+      size = style.size * (style.maxWidth / fullWidth);
       context.font = `700 ${size}px "GkmsNumFont", sans-serif`;
     }
     const scale = size / style.size;
@@ -360,26 +358,19 @@
     context.strokeStyle = style.stroke;
     context.fillStyle = style.fill;
     const digitsWidth = context.measureText(text).width;
-    const prefix = minus ? minus.top + minus.gap * scale : 0;
+    const prefix = minusWidth * scale;
     let left = style.x;
     if (style.align === "center") left = style.x - (prefix + digitsWidth) / 2;
     if (style.maxRight) left = Math.min(left, style.maxRight - prefix - digitsWidth);
+    context.textAlign = "left";
     if (minus) {
-      const height = minus.height;
-      const top = baseline - minus.rise * scale - height / 2;
+      const y = baseline + (minus.center - minus.rise) * scale;
       context.lineJoin = "miter";
-      context.miterLimit = 2; // square left corners stay sharp, the acute top-right corner is blunted
-      context.beginPath();
-      context.moveTo(left, top);
-      context.lineTo(left + minus.top, top);
-      context.lineTo(left + minus.bottom, top + height);
-      context.lineTo(left, top + height);
-      context.closePath();
-      context.stroke();
-      context.fill();
+      context.miterLimit = 3; // keeps the corners of the outline sharp
+      context.strokeText("-", left, y);
+      context.fillText("-", left, y);
       context.lineJoin = "round";
     }
-    context.textAlign = "left";
     context.strokeText(text, left + prefix, baseline);
     context.fillText(text, left + prefix, baseline);
     context.restore();
