@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1200" viewBox="0 0 300 300">
+  <defs>
+    <linearGradient id="t" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="300" y2="0"><stop offset="0.046" stop-color="#ffaca4"/><stop offset="0.147" stop-color="#ffa4ba"/><stop offset="0.281" stop-color="#ff9add"/><stop offset="0.349" stop-color="#f99ae5"/><stop offset="0.483" stop-color="#e3a0eb"/><stop offset="0.685" stop-color="#c4aaf4"/><stop offset="0.954" stop-color="#a3b3fd"/></linearGradient>
+    <linearGradient id="b" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="300" y2="0"><stop offset="0.046" stop-color="#8ff289"/><stop offset="0.147" stop-color="#7ff798"/><stop offset="0.281" stop-color="#63feb2"/><stop offset="0.416" stop-color="#57f5c1"/><stop offset="0.618" stop-color="#41e5da"/><stop offset="0.820" stop-color="#2fd8ee"/><stop offset="0.954" stop-color="#24cffb"/></linearGradient>
+    <linearGradient id="l" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="300"><stop offset="0.046" stop-color="#ffaca4"/><stop offset="0.147" stop-color="#ffb38d"/><stop offset="0.281" stop-color="#ffbd6b"/><stop offset="0.483" stop-color="#ffd12c"/><stop offset="0.618" stop-color="#dfdd40"/><stop offset="0.820" stop-color="#aeea6d"/><stop offset="0.954" stop-color="#8ff289"/></linearGradient>
+    <linearGradient id="r" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="300"><stop offset="0.046" stop-color="#a3b3fd"/><stop offset="0.147" stop-color="#97b7ff"/><stop offset="0.349" stop-color="#7abcff"/><stop offset="0.550" stop-color="#54c4ff"/><stop offset="0.752" stop-color="#30caff"/><stop offset="0.954" stop-color="#24cffb"/></linearGradient>
+    <clipPath id="body"><rect x="3" y="3" width="294" height="294" rx="25"/></clipPath>
+    <mask id="hole"><path d="M0 0H300V300H0z" fill="#fff"/><path d="M25 25H275V275H25z" fill="#000"/></mask>
+  </defs>
+  <g mask="url(#hole)">
+    <g clip-path="url(#body)">
+      <path d="M0 0H150V300H0z" fill="url(#l)"/><path d="M150 0H300V300H150z" fill="url(#r)"/>
+      <path d="M0 0H300L150 150z" fill="url(#t)"/><path d="M0 300H300L150 150z" fill="url(#b)"/>
+    </g>
+    <path d="M19 19H281V281H19z" fill="#fff"/>
+  </g>
+  <rect x="3" y="3" width="294" height="294" rx="25" fill="none" stroke="#666" stroke-width="6"/>
+</svg>
