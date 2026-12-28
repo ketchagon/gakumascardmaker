@@ -23,25 +23,73 @@
     ["P_SSR_Frame.svg", "P_Back.svg", "Pアイテム / SSR"],
   ];
 
-  const effectNames = [
-    "Genki.png", "TairyokuKaifuku.png", "ShouhiTairyokuGenshou.png",
-    "ShouhiTairyokuSakugen.png", "CardShiyousuTsuika.png", "CardDraw.png",
-    "Card2Bai.png", "TeikaJoutaiMukou.png", "TeikaJoutaiKaifuku.png",
-    "ScoreUP.png", "Percent.png", "NextTurn.png", "ExTurn.png",
-    "Kouinshou.png", "KouinshouZoukaryou.png", "KouinshouKyouka.png",
-    "Yaruki.png", "YarukiZoukaryou.png", "YarukiZoukaryouTsuika.png",
-    "Pride.png", "Kouchou.png", "KouchouZoukaryou.png", "Shuchu.png",
-    "ShuchuZoukaryou.png", "ShuchuKyouka.png", "Zekkouchou.png",
-    "TsuyokiKyouka.png", "Zenryokuchi.png", "ZenryokuchiZoukaryou.png",
-    "ZenryokuKyouka.png", "NetsuiTsuika.png", "NetsuiZouka.png",
-    "HoryuuShiyou.png", "Onzon.png", "Tsuyoki.png", "Zenryoku.png",
-    "Nonbiri.png", "Seichou.png", "CardGenerate.png", "AfterTurn.png",
-    "Saien.png", "Idouji.png", "GenkiZoukaMukou.png",
-    "TairyokuKaifukuMukou.png", "TairyokuShouhi.png", "ShouhiTairyokuZouka.png",
-    "ShouhiTairyokuTsuika.png", "ScoreDown.png", "Slump.png", "Fuchou.png",
-    "Kinchou.png", "Fuan.png", "Yowaki.png", "ShishinKotei.png",
-    "TefudaGenshou.png", "Kimagure.png", "CardShiyouFuka.png",
+  const effectOptions = [
+    ["Genki.png", "元気"],
+    ["TairyokuKaifuku.png", "体力回復"],
+    ["ShouhiTairyokuGenshou.png", "消費体力減少"],
+    ["ShouhiTairyokuSakugen.png", "消費体力削減"],
+    ["CardShouhiTairyokuZero.png", "消費体力0"],
+    ["CardShiyousuTsuika.png", "スキルカード使用数追加"],
+    ["CardDraw.png", "ドロー"],
+    ["Card2Bai.png", "スキルカード追加発動"],
+    ["TeikaJoutaiMukou.png", "低下状態無効"],
+    ["TeikaJoutaiKaifuku.png", "低下状態回復"],
+    ["ScoreUP.png", "パラメータ上昇量増加"],
+    ["Percent.png", "パラメータ上昇"],
+    ["NextTurn.png", "次ターン予約"],
+    ["ExTurn.png", "ターン追加"],
+    ["Kouinshou.png", "好印象"],
+    ["KouinshouZoukaryou.png", "好印象増加量増加"],
+    ["KouinshouKyouka.png", "好印象強化"],
+    ["KouinshouTsuikaHatsudou.png", "好印象追加発動"],
+    ["Yaruki.png", "やる気"],
+    ["YarukiZoukaryou.png", "やる気増加量増加"],
+    ["YarukiZoukaryouTsuika.png", "やる気増加量追加"],
+    ["Pride.png", "プライド"],
+    ["Kouchou.png", "好調"],
+    ["KouchouZoukaryou.png", "好調増加量増加"],
+    ["Shuchu.png", "集中"],
+    ["ShuchuZoukaryou.png", "集中増加量増加"],
+    ["ShuchuZoukaryouTsuika.png", "集中増加量追加"],
+    ["ShuchuKyouka.png", "集中強化"],
+    ["Zekkouchou.png", "絶好調"],
+    ["TsuyokiKyouka.png", "強気強化"],
+    ["Zenryokuchi.png", "全力値"],
+    ["ZenryokuchiZoukaryou.png", "全力値増加量増加"],
+    ["ZenryokuKyouka.png", "全力強化"],
+    ["Netsui.png", "熱意"],
+    ["NetsuiTsuika.png", "熱意追加"],
+    ["NetsuiZouka.png", "熱意増加"],
+    ["NetsuiEnchou.png", "熱意延長"],
+    ["HoryuuShiyou.png", "保留"],
+    ["Onzon.png", "温存"],
+    ["Tsuyoki.png", "強気"],
+    ["Zenryoku.png", "全力"],
+    ["Nonbiri.png", "のんびり"],
+    ["Seichou.png", "成長"],
+    ["Shitaku.png", "支度"],
+    ["Hirou.png", "披露"],
+    ["CardGenerate.png", "生成・移動"],
+    ["AfterTurn.png", "持続効果"],
+    ["Saien.png", "再演"],
+    ["Idouji.png", "移動時に発動"],
+    ["GenkiZoukaMukou.png", "元気増加無効"],
+    ["TairyokuKaifukuMukou.png", "体力回復無効"],
+    ["TairyokuShouhi.png", "体力消費"],
+    ["ShouhiTairyokuZouka.png", "消費体力増加"],
+    ["ShouhiTairyokuTsuika.png", "消費体力追加"],
+    ["ScoreDown.png", "パラメータ上昇量減少"],
+    ["Slump.png", "スランプ"],
+    ["Fuchou.png", "不調"],
+    ["Kinchou.png", "緊張"],
+    ["Fuan.png", "不安"],
+    ["Yowaki.png", "弱気"],
+    ["ShishinKotei.png", "指針固定"],
+    ["TefudaGenshou.png", "手札減少"],
+    ["Kimagure.png", "気まぐれ"],
+    ["CardShiyouFuka.png", "スキルカード使用不可"],
   ];
+  const effectLabels = Object.fromEntries(effectOptions);
 
   const costOptions = [
     ["GenkiShouhi.png", "元気"],
@@ -79,7 +127,6 @@
     stockId: 0,
     descDraft: "", // description of the card being made, used while no card is selected
     descActiveId: null, // selected card whose description is being edited
-    pristineKey: "",
     statusRight: 0,
   };
 
@@ -112,20 +159,19 @@
         ([frame, background, label]) => `
           <button class="frame-button${frame === state.selectedFrame[0] ? " is-active" : ""}"
             type="button" data-frame="${frame}" data-background="${background}"
-            title="${label}" aria-label="${label}">
-            <img src="${asset.frame(frame)}" alt="" loading="lazy">
+            title="${label}">
+            <img src="${asset.frame(frame)}" alt="${label}" loading="lazy">
           </button>`,
       )
       .join("");
     byId("frameGrid").innerHTML = frameButtons(frameOptions);
     byId("pItemGrid").innerHTML = frameButtons(pItemOptions);
 
-    byId("effectGrid").innerHTML = effectNames
+    byId("effectGrid").innerHTML = effectOptions
       .map(
-        (name) => `
-          <button class="icon-button" type="button" data-effect="${name}"
-            title="${name.replace(".png", "")}">
-            <img src="${asset.effect(name)}" alt="" loading="lazy">
+        ([name, label]) => `
+          <button class="icon-button" type="button" data-effect="${name}" title="${label}">
+            <img src="${asset.effect(name)}" alt="${label}" loading="lazy">
           </button>`,
       )
       .join("");
@@ -134,8 +180,8 @@
       .map(
         ([name, label], index) => `
           <button class="cost-button${index === 0 ? " is-active" : ""}"
-            type="button" data-cost="${name}" title="${label}" aria-label="${label}">
-            <img src="${asset.effect(name)}" alt="" loading="lazy">
+            type="button" data-cost="${name}" title="${label}">
+            <img src="${asset.effect(name)}" alt="${label}" loading="lazy">
           </button>`,
       )
       .join("");
@@ -147,8 +193,8 @@
       if (!name) return `<div class="tray-slot is-empty"><span class="tray-number">${index + 1}</span></div>`;
       return `<div class="tray-slot">
           <span class="tray-number">${index + 1}</span>
-          <img src="${asset.effect(name)}" alt="${name.replace(".png", "")}">
-          <button class="tray-remove" type="button" data-remove="${index}" aria-label="${index + 1}番目の効果を外す">×</button>
+          <img src="${asset.effect(name)}" alt="${effectLabels[name]}" title="${effectLabels[name]}">
+          <button class="tray-remove" type="button" data-remove="${index}" aria-label="${effectLabels[name]}を外す">×</button>
         </div>`;
     }).join("");
     byId("effectCountLabel").textContent = `${state.effects.length} / ${MAX_EFFECTS}`;
@@ -756,7 +802,6 @@
 
   // Descriptions are edited afterwards, so they are not part of a card's identity.
   const stockKey = (title, thumb) => `${title}\n${thumb}`;
-  const currentKey = () => stockKey(currentTitle(), composeCard(false).toDataURL("image/png"));
 
   // Adds the current card to the stock (identical cards are not added twice).
   function addToStock() {
@@ -768,12 +813,12 @@
     const existing = state.stock.find((item) => item.key === key);
     if (existing) {
       if (!state.stockSelected.length && desc.trim()) existing.desc = desc;
-      return { item: existing, isNew: false };
+      return existing;
     }
     state.stockId += 1;
     const item = { id: state.stockId, card, title, desc, thumb, key, pItem: isPItem() };
     state.stock.push(item);
-    return { item, isNew: true };
+    return item;
   }
 
   // The most recent MAX_ROWS cards are kept in localStorage so they survive a reload.
@@ -908,15 +953,11 @@
   }
 
   async function generateCard(withDescription) {
-    // An untouched editor (after a reload or reset) adds nothing when cards are already selected.
-    const selectedOnly = withDescription && state.stockSelected.length > 0 && currentKey() === state.pristineKey;
-    const { item, isNew } = selectedOnly ? { item: null, isNew: false } : addToStock();
     let image;
     state.resultRows = null;
     if (withDescription) {
-      // A newly added card joins the description image while there is room.
-      const wanted = isNew || !state.stockSelected.length;
-      if (item && wanted && state.stockSelected.length < MAX_ROWS) selectStockItem(item);
+      // Selected cards are used as they are; the card being made is added only when none is selected.
+      if (!state.stockSelected.length) selectStockItem(addToStock());
       const rows = state.stockSelected
         .map((id) => state.stock.find((stockItem) => stockItem.id === id))
         .filter(Boolean)
@@ -930,6 +971,7 @@
       image = composeWithDescription(rows);
       state.resultRows = rows;
     } else {
+      addToStock();
       await renderName();
       image = composeCard(true);
     }
@@ -1086,7 +1128,6 @@
       renderEffects(),
       renderCost(),
     ]);
-    state.pristineKey = currentKey();
   }
 
   initialize().catch(console.error);
