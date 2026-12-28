@@ -87,8 +87,7 @@ label {
   top: 16px;
 }
 
-.section-heading,
-.field-row {
+.section-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -192,12 +191,6 @@ label {
   border: 1px solid var(--accent);
   background: #fff;
   color: var(--accent);
-}
-
-.secondary-button:disabled {
-  border-color: var(--line);
-  color: #bbb;
-  cursor: not-allowed;
 }
 
 /* Editor panel (tabs) */
@@ -484,29 +477,22 @@ label {
   font-style: normal;
 }
 
-.text-input {
-  width: 100%;
-  padding: 12px 14px;
-  border: 2px solid var(--line);
-  border-radius: 10px;
-  outline: 0;
-}
-
-.text-input:focus {
-  border-color: var(--accent);
-}
-
+.text-input,
 .text-area {
   width: 100%;
   padding: 12px 14px;
   border: 2px solid var(--line);
   border-radius: 10px;
   outline: 0;
+}
+
+.text-area {
   font: inherit;
   line-height: 1.7;
   resize: vertical;
 }
 
+.text-input:focus,
 .text-area:focus {
   border-color: var(--accent);
 }
@@ -922,10 +908,6 @@ label {
   height: auto;
 }
 
-.result-canvas-wrap canvas[hidden] {
-  display: none;
-}
-
 /* Notes / footer */
 .notes-section {
   width: min(1080px, calc(100% - 32px));
@@ -1134,10 +1116,6 @@ footer a:hover {
   .number-control button {
     padding: 0 6px;
     font-size: 0.74rem;
-  }
-
-  .number-control input {
-    min-width: 0;
   }
 
   .status-row {

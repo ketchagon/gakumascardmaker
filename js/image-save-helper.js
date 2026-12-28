@@ -30,26 +30,20 @@
     window.setTimeout(() => URL.revokeObjectURL(url), 30000);
   }
 
+  const toFiles = (blob, fileName) => [new File([blob], fileName, { type: "image/png" })];
+  const canShareFiles = (files) => Boolean(navigator.share && navigator.canShare?.({ files }));
+
   // Opens the system share sheet. Returns false when files cannot be shared here.
   async function shareBlob(blob, fileName, text) {
     try {
-      const files = [new File([blob], fileName, { type: "image/png" })];
-      if (!navigator.share || !navigator.canShare?.({ files })) return false;
+      const files = toFiles(blob, fileName);
+      if (!canShareFiles(files)) return false;
       const withText = { files, text };
       await navigator.share(text && navigator.canShare(withText) ? withText : { files });
       return true;
     } catch (error) {
       if (error?.name === "AbortError") return true;
       console.warn(error);
-      return false;
-    }
-  }
-
-  function canShareFiles(blob, fileName) {
-    try {
-      const files = [new File([blob], fileName, { type: "image/png" })];
-      return Boolean(navigator.share && navigator.canShare?.({ files }));
-    } catch {
       return false;
     }
   }
@@ -83,7 +77,7 @@
     });
     document.addEventListener("keydown", onKeydown);
 
-    if (canShareFiles(blob, fileName)) {
+    if (canShareFiles(toFiles(blob, fileName))) {
       const shareButton = overlay.querySelector("[data-save-share]");
       shareButton.hidden = false;
       shareButton.addEventListener("click", () => shareBlob(blob, fileName, shareText));

@@ -31,11 +31,11 @@
       </div>
     </header>
 
-    <main id="top">
-      <section id="maker" class="maker-shell">
+    <main>
+      <section class="maker-shell">
         <div class="preview-column">
           <div class="preview-sticky">
-            <div class="section-heading preview-heading">
+            <div class="section-heading">
               <h2>プレビュー</h2>
               <button id="resetAll" class="text-button" type="button">最初から</button>
             </div>
@@ -65,7 +65,7 @@
           </div>
         </div>
 
-        <div class="editor-column">
+        <div>
           <div class="editor-panel">
             <div class="tab-bar" role="tablist" aria-label="設定項目">
               <button class="tab is-active" type="button" role="tab" data-tab="image" aria-selected="true">
@@ -113,13 +113,13 @@
               <div class="label-row"><h2 class="box-label">効果</h2></div>
               <label class="switch switch-row"><em>強化</em><input id="plus-switch" type="checkbox"><span aria-hidden="true"></span></label>
               <div id="effectSection">
-              <div class="label-row">
-                <h2 class="box-label">アイコン</h2>
-                <span id="effectCountLabel" class="count-label">1 / 5</span>
-                <button id="effectReset" class="text-button" type="button">すべて外す</button>
-              </div>
-              <div id="effectTray" class="effect-tray" aria-live="polite"></div>
-              <div id="effectGrid" class="icon-grid" aria-label="効果アイコン一覧"></div>
+                <div class="label-row">
+                  <h2 class="box-label">アイコン</h2>
+                  <span id="effectCountLabel" class="count-label">1 / 5</span>
+                  <button id="effectReset" class="text-button" type="button">すべて外す</button>
+                </div>
+                <div id="effectTray" class="effect-tray" aria-live="polite"></div>
+                <div id="effectGrid" class="icon-grid" aria-label="効果アイコン一覧"></div>
               </div>
             </div>
 
@@ -149,21 +149,21 @@
                 </label>
               </div>
               <div id="status2Group" hidden>
-              <div class="label-row">
-                <h2 class="box-label">ステータス2</h2>
-                <label class="switch"><input id="status2-switch" type="checkbox"><span aria-hidden="true"></span><em>表示</em></label>
-              </div>
-              <div id="statusArea2" class="status-row is-disabled">
-                <div class="number-control">
-                  <button type="button" data-number-target="ipt-status2" data-delta="-100">−100</button><button type="button" data-number-target="ipt-status2" data-delta="-10">−10</button>
-                  <input id="ipt-status2" type="number" min="1" max="99999999" value="1" aria-label="ステータス2">
-                  <button type="button" data-number-target="ipt-status2" data-delta="10">＋10</button><button type="button" data-number-target="ipt-status2" data-delta="100">＋100</button>
+                <div class="label-row">
+                  <h2 class="box-label">ステータス2</h2>
+                  <label class="switch"><input id="status2-switch" type="checkbox"><span aria-hidden="true"></span><em>表示</em></label>
                 </div>
-                <label class="mult-control" title="2以上で「×N」を表示">
-                  <span aria-hidden="true">×</span>
-                  <input id="ipt-mult2" type="number" min="1" max="999" value="1" aria-label="ステータス2の倍率（2以上で表示）">
-                </label>
-              </div>
+                <div id="statusArea2" class="status-row is-disabled">
+                  <div class="number-control">
+                    <button type="button" data-number-target="ipt-status2" data-delta="-100">−100</button><button type="button" data-number-target="ipt-status2" data-delta="-10">−10</button>
+                    <input id="ipt-status2" type="number" min="1" max="99999999" value="1" aria-label="ステータス2">
+                    <button type="button" data-number-target="ipt-status2" data-delta="10">＋10</button><button type="button" data-number-target="ipt-status2" data-delta="100">＋100</button>
+                  </div>
+                  <label class="mult-control" title="2以上で「×N」を表示">
+                    <span aria-hidden="true">×</span>
+                    <input id="ipt-mult2" type="number" min="1" max="999" value="1" aria-label="ステータス2の倍率（2以上で表示）">
+                  </label>
+                </div>
               </div>
             </div>
 
@@ -198,7 +198,7 @@
         <div class="result-canvas-wrap"><canvas id="CardGenerateArea" width="300" height="300"></canvas></div>
         <div class="result-actions">
           <div class="result-buttons">
-            <button id="download" class="primary-button" type="button" disabled>画像を保存</button>
+            <button id="download" class="primary-button" type="button">画像を保存</button>
             <button id="share" class="secondary-button" type="button">共有</button>
           </div>
           <label id="noteOption" class="note-option" hidden><input id="note-check" type="checkbox" checked>注釈を入れる</label>
