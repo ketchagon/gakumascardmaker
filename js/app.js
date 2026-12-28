@@ -37,22 +37,24 @@
     "HoryuuShiyou.png", "Onzon.png", "Tsuyoki.png", "Zenryoku.png",
     "Nonbiri.png", "Seichou.png", "CardGenerate.png", "AfterTurn.png",
     "Saien.png", "Idouji.png", "GenkiZoukaMukou.png",
-    "TairyokuKaifukuMukou.png", "ShouhiTairyokuZouka.png",
+    "TairyokuKaifukuMukou.png", "TairyokuShouhi.png", "ShouhiTairyokuZouka.png",
     "ShouhiTairyokuTsuika.png", "ScoreDown.png", "Slump.png", "Fuchou.png",
     "Kinchou.png", "Fuan.png", "Yowaki.png", "ShishinKotei.png",
     "TefudaGenshou.png", "Kimagure.png", "CardShiyouFuka.png",
   ];
 
   const costOptions = [
-    ["GenkiShouhi.png", 215, "元気"],
-    ["TairyokuShouhiryou.png", 215, "体力"],
-    ["Kouinshou.png", 175, "好印象"],
-    ["Yaruki.png", 175, "やる気"],
-    ["Kouchou.png", 175, "好調"],
-    ["Zekkouchou.png", 175, "絶好調"],
-    ["Shuchu.png", 175, "集中"],
-    ["Zenryokuchi.png", 175, "全力値"],
+    ["GenkiShouhi.png", "元気"],
+    ["TairyokuShouhiryou.png", "体力"],
+    ["Kouinshou.png", "好印象"],
+    ["Yaruki.png", "やる気"],
+    ["Kouchou.png", "好調"],
+    ["Zekkouchou.png", "絶好調"],
+    ["Shuchu.png", "集中"],
+    ["Zenryokuchi.png", "全力値"],
   ];
+  // Hearts sit slightly larger and lower than the diamond icons on in-game cards.
+  const HEART_COSTS = ["GenkiShouhi.png", "TairyokuShouhiryou.png"];
 
   const SHARE_TEXT = "#学マススキルカードメーカー\nhttps://ketchagon.github.io/gakumascardmaker/";
 
@@ -68,8 +70,7 @@
     effects: ["Genki.png"],
     effectRenderId: 0,
     selectedFrame: frameOptions[0],
-    selectedCost: costOptions[0],
-    generatedCanvas: null,
+    selectedCost: costOptions[0][0],
     resultRows: null, // rows of the shown description image, null for a plain card
     userImage: null,
     stock: [],
@@ -98,11 +99,10 @@
       image.src = source;
     });
 
-  async function drawAsset(id, source, x, y, width, height) {
+  function drawLayer(id, image) {
     const context = canvasContext(id);
-    const image = await loadImage(source);
-    context.clearRect(0, 0, byId(id).width, byId(id).height);
-    context.drawImage(image, x, y, width, height);
+    context.clearRect(0, 0, 300, 300);
+    context.drawImage(image, 0, 0, 300, 300);
   }
 
   function renderSelectors() {
@@ -131,15 +131,13 @@
 
     byId("costGrid").innerHTML = costOptions
       .map(
-        ([name, position, label], index) => `
+        ([name, label], index) => `
           <button class="cost-button${index === 0 ? " is-active" : ""}"
-            type="button" data-cost="${name}" data-position="${position}"
-            title="${label}" aria-label="${label}">
+            type="button" data-cost="${name}" title="${label}" aria-label="${label}">
             <img src="${asset.effect(name)}" alt="" loading="lazy">
           </button>`,
       )
       .join("");
-
   }
 
   function renderEffectTray() {
@@ -179,17 +177,20 @@
     document.querySelectorAll(".frame-button").forEach((element) => {
       element.classList.toggle("is-active", element === button);
     });
-    await Promise.all([
-      drawAsset("Background", asset.background(background), 0, 0, 300, 300),
-      drawAsset("Frame", asset.frame(frame), 0, 0, 300, 300),
-      renderPlus(),
+    renderPlus();
+    const [backgroundImage, frameImage] = await Promise.all([
+      loadImage(asset.background(background)), loadImage(asset.frame(frame)),
     ]);
+    if (state.selectedFrame[0] !== frame) return; // another frame was picked while loading
+    drawLayer("Background", backgroundImage);
+    drawLayer("Frame", frameImage);
     renderCardImage();
   }
 
   async function renderEffects() {
     renderEffectTray();
-    const renderId = ++state.effectRenderId;
+    state.effectRenderId += 1;
+    const renderId = state.effectRenderId;
     const names = [...state.effects];
     const images = await Promise.all(names.map((name) => loadImage(asset.effect(name))));
     if (renderId !== state.effectRenderId) return;
@@ -217,7 +218,17 @@
     renderEffects();
   }
 
-  function renderName() {
+  const NAME_FONT = '700 25px "IBM Plex Sans JP", sans-serif';
+
+  // Japanese web fonts load per character range, so the name is drawn again once its characters arrive.
+  async function renderName() {
+    drawName();
+    if (!byId("name-switch").checked) return;
+    await document.fonts.load(NAME_FONT, byId("nametext").value).catch(console.warn);
+    drawName();
+  }
+
+  function drawName() {
     const context = canvasContext("NameArea");
     const enabled = byId("name-switch").checked;
     byId("editorCanvas").classList.toggle("has-name", enabled);
@@ -228,11 +239,12 @@
     context.fillStyle = "#fff";
     context.fillRect(0, 260, 300, 80);
     context.fillStyle = "#444e62";
-    context.font = '700 25px "IBM Plex Sans JP", sans-serif';
+    context.font = NAME_FONT;
     context.textAlign = "center";
-    const suffix = byId("plus-switch").checked ? "+" : "";
-    context.fillText(`${byId("nametext").value}${suffix}`, 150, 330, 274);
+    context.fillText(withPlus(byId("nametext").value), 150, 330, 274);
   }
+
+  const withPlus = (name) => `${name}${byId("plus-switch").checked ? "+" : ""}`;
 
   // Measured against in-game icons (300px canvas): P items carry the plus in the top right corner.
   const PLUS_POSITIONS = {
@@ -260,6 +272,9 @@
     textContext.clearRect(0, 0, 300, 300);
     if (!enabled) return;
     const image = await loadImage(asset.effect("GenkiTsuika.png"));
+    if (!byId("genki-switch").checked) return; // switched off while loading
+    iconContext.clearRect(0, 0, 300, 300);
+    textContext.clearRect(0, 0, 300, 300);
     iconContext.drawImage(image, 205, 5, 90, 90);
     drawNumber(textContext, byId("ipt-genki").value, NUMBER_STYLES.genki);
   }
@@ -293,13 +308,13 @@
   }
 
   async function renderCost() {
-    const [name, y] = state.selectedCost;
+    const name = state.selectedCost;
+    const image = await loadImage(asset.effect(name));
+    if (state.selectedCost !== name) return; // another cost was picked while loading
     const context = canvasContext("Shouhi");
     context.clearRect(0, 0, 300, 300);
-    const image = await loadImage(asset.effect(name));
-    // Heart-type costs (y 215) sit slightly larger and higher on in-game cards.
-    if (y === 215) context.drawImage(image, 203, 207, 92, 92);
-    else context.drawImage(image, 205, y, 90, 90);
+    if (HEART_COSTS.includes(name)) context.drawImage(image, 203, 207, 92, 92);
+    else context.drawImage(image, 205, 175, 90, 90);
     renderCostNumber();
   }
 
@@ -462,7 +477,7 @@
   }
 
   // Composites every layer into one card image.
-  function composeCard(allowName = true) {
+  function composeCard(allowName) {
     const hasName = allowName && byId("name-switch").checked;
     const target = document.createElement("canvas");
     // Widen the image when the status number overflows the card, as in the game.
@@ -474,16 +489,8 @@
       "Effect4", "Effect5", "Plus", "Genki", "GenkiText", "Shouhi",
       "ShouhiText", "StatusText",
     ].filter((id) => !isPItem() || !byId(id).classList.contains("skill-layer"));
-    context.clearRect(0, 0, target.width, target.height);
     if (hasName) context.drawImage(byId("NameArea"), 0, 0);
     layers.forEach((id) => context.drawImage(byId(id), 0, 0));
-    if (hasName) {
-      context.strokeStyle = "#444e62";
-      context.lineWidth = 8;
-      context.strokeRect(4, 4, 292, 332);
-      // The plus sits on top of the outer border.
-      context.drawImage(byId("Plus"), 0, 0);
-    }
     return target;
   }
 
@@ -619,7 +626,7 @@
 
   function currentTitle() {
     const name = byId("nametext").value.trim();
-    return name ? `${name}${byId("plus-switch").checked ? "+" : ""}` : "";
+    return name ? withPlus(name) : "";
   }
 
   // Descriptions are edited afterwards, so they are not part of a card's identity.
@@ -772,11 +779,10 @@
     target.height = image.height;
     target.style.width = `${image.width}px`;
     target.getContext("2d").drawImage(image, 0, 0);
-    state.generatedCanvas = target;
     byId("noteOption").hidden = !state.resultRows;
   }
 
-  async function generateCard(withDescription = false) {
+  async function generateCard(withDescription) {
     // An untouched editor (after a reload or reset) adds nothing when cards are already selected.
     const selectedOnly = withDescription && state.stockSelected.length > 0 && currentKey() === state.pristineKey;
     const { item, isNew } = selectedOnly ? { item: null, isNew: false } : addToStock();
@@ -793,30 +799,35 @@
       // Japanese web fonts load per character range, so pass the text that will be drawn.
       const sample = `${DESCRIPTION_STYLE.noteText}${descriptionHeaderText(rows)}${rows.map((row) => row.title + row.desc).join("")}`;
       await Promise.all([
-        document.fonts?.load(`700 40px ${DESCRIPTION_STYLE.font}`, sample),
-        document.fonts?.load(`500 34px ${DESCRIPTION_STYLE.font}`, sample),
+        document.fonts.load(`700 40px ${DESCRIPTION_STYLE.font}`, sample),
+        document.fonts.load(`500 34px ${DESCRIPTION_STYLE.font}`, sample),
       ]);
       image = composeWithDescription(rows);
       state.resultRows = rows;
     } else {
+      await renderName();
       image = composeCard(true);
     }
     renderStock();
     showResult(image);
-    byId("download").disabled = false;
     byId("resultSection").hidden = false;
     byId("resultSection").scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
-  const imageFileName = () => `gakumas-skill-card-${Date.now()}.png`;
+  // gakumas-skill-card-YYYYMMDD-HHmm.png
+  function imageFileName() {
+    const now = new Date();
+    const pad = (value) => String(value).padStart(2, "0");
+    const date = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}`;
+    return `gakumas-skill-card-${date}-${pad(now.getHours())}${pad(now.getMinutes())}.png`;
+  }
 
   async function downloadCard() {
-    if (!state.generatedCanvas) generateCard();
-    await window.ImageSaveHelper.saveCanvasAsPng(state.generatedCanvas, imageFileName(), SHARE_TEXT);
+    await window.ImageSaveHelper.saveCanvasAsPng(byId("CardGenerateArea"), imageFileName(), SHARE_TEXT);
   }
 
   async function shareCard() {
-    const shared = await window.ImageSaveHelper.shareCanvas(state.generatedCanvas, imageFileName(), SHARE_TEXT);
+    const shared = await window.ImageSaveHelper.shareCanvas(byId("CardGenerateArea"), imageFileName(), SHARE_TEXT);
     if (!shared) byId("shareDialog").showModal();
   }
 
@@ -828,36 +839,28 @@
   async function resetAll() {
     clearUserImage();
     state.effects = ["Genki.png"];
-    state.selectedFrame = frameOptions[0];
-    state.selectedCost = costOptions[0];
-    byId("name-switch").checked = false;
-    byId("plus-switch").checked = false;
-    byId("genki-switch").checked = false;
-    byId("status-switch").checked = false;
-    byId("status2-switch").checked = false;
-    byId("ipt-mult").value = 1;
-    byId("ipt-mult2").value = 1;
-    byId("ipt-status2").value = 1;
-    byId("nametext").value = "";
+    state.selectedCost = costOptions[0][0];
     state.descDraft = "";
-    renderDescEditor();
-    byId("ipt-genki").value = 1;
-    byId("ipt-status").value = 1;
+    state.resultRows = null;
+    ["name-switch", "plus-switch", "genki-switch", "status-switch", "status2-switch"].forEach((id) => {
+      byId(id).checked = false;
+    });
+    ["ipt-genki", "ipt-status", "ipt-mult", "ipt-status2", "ipt-mult2"].forEach((id) => {
+      byId(id).value = 1;
+    });
     byId("ipt-shouhi").value = 0;
-    renderName();
+    byId("nametext").value = "";
+    byId("note-check").checked = true;
+    byId("resultSection").hidden = true;
+    renderDescEditor();
+    renderStatus();
     document.querySelectorAll(".cost-button").forEach((button, index) => {
       button.classList.toggle("is-active", index === 0);
     });
     await Promise.all([
       selectFrame(frameOptions[0][0], frameOptions[0][1], document.querySelector(".frame-button")),
-      renderEffects(), renderPlus(), renderGenki(), renderCost(),
+      renderEffects(), renderGenki(), renderCost(),
     ]);
-    renderStatus();
-    byId("resultSection").hidden = true;
-    byId("note-check").checked = true;
-    state.resultRows = null;
-    byId("download").disabled = true;
-    state.generatedCanvas = null;
   }
 
   function bindEvents() {
@@ -876,7 +879,7 @@
     byId("costGrid").addEventListener("click", (event) => {
       const button = event.target.closest("[data-cost]");
       if (!button) return;
-      state.selectedCost = [button.dataset.cost, Number(button.dataset.position)];
+      state.selectedCost = button.dataset.cost;
       document.querySelectorAll(".cost-button").forEach((item) => {
         item.classList.toggle("is-active", item === button);
       });
@@ -950,7 +953,7 @@
     renderStock();
     bindEvents();
     renderName();
-    await document.fonts?.load('700 60px "GkmsNumFont"');
+    await document.fonts.load('700 60px "GkmsNumFont"');
     await Promise.all([
       selectFrame(frameOptions[0][0], frameOptions[0][1], document.querySelector(".frame-button")),
       renderEffects(),
