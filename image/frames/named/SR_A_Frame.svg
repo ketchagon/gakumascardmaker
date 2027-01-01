@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1576" viewBox="0 0 300 394">
+  <defs>
+    <linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="232" y2="324"><stop offset="0.05" stop-color="#ffde5e"/><stop offset="0.16" stop-color="#fee685"/><stop offset="0.3" stop-color="#feeeae"/><stop offset="0.34" stop-color="#fce9a5"/><stop offset="0.4" stop-color="#fbe195"/><stop offset="0.46" stop-color="#f8d783"/><stop offset="0.54" stop-color="#f8cb6c"/><stop offset="0.66" stop-color="#f5b949"/><stop offset="0.745" stop-color="#f3ad32"/><stop offset="0.865" stop-color="#f09b10"/><stop offset="0.91" stop-color="#ef9504"/><stop offset="1" stop-color="#f4a41f"/></linearGradient>
+    <clipPath id="body"><rect x="1" y="1" width="298" height="392" rx="15"/></clipPath>
+    <clipPath id="art"><path d="M0 0H300V335.5H0z"/></clipPath>
+    <mask id="hole"><path d="M0 0H300V394H0z" fill="#fff"/><path transform="matrix(1.022 0 0 1.022 -3.3 16.4)" d="M150 7L277.5 64V236L150 293L22.5 236V64z" fill="#000"/></mask>
+  </defs>
+  <g clip-path="url(#body)">
+    <g clip-path="url(#art)">
+      <g mask="url(#hole)"><g transform="scale(1 1.11833)"><path d="M0 0H300V300H0z" fill="url(#g)"/></g></g>
+      <g transform="matrix(1.022 0 0 1.022 -3.3 16.4)"><path d="M150 7L277.5 64V236L150 293L22.5 236V64z" fill="none" stroke="#fff" stroke-width="3"/></g>
+      <g transform="matrix(0.79 0 0 0.79 31.5 105.3)"><circle cx="150" cy="294" r="36.7" fill="#f4f9fa"/><path d="M138 290L150.6 265.8L163.2 290M141.6 283.4H159.6" fill="none" stroke="#c0c8c9" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/></g>
+    </g>
+    <path d="M0 335.5H300V394H0z" fill="#f0f0f0"/>
+  </g>
+  <rect x="2.1" y="2.1" width="295.8" height="389.8" rx="14" fill="none" stroke="#545b6c" stroke-width="4.2"/>
+</svg>

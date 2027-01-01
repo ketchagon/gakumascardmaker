@@ -127,7 +127,8 @@
     stockId: 0,
     descDraft: "", // description of the card being made, used while no card is selected
     descActiveId: null, // selected card whose description is being edited
-    statusRight: 0,
+    lesson: null, // a key of LESSONS
+    lessonIcon: true, // whether the lesson also shows its icon on the card
   };
 
   const byId = (id) => document.getElementById(id);
@@ -136,6 +137,7 @@
     frame: (name) => `./image/frames/${name}`,
     background: (name) => `./image/backgrounds/${name}`,
     effect: (name) => `./image/effects/${name}`,
+    lesson: (name) => `./image/lesson/${name}.svg`,
     overlay: (name) => `./image/overlays/${name}`,
   };
 
@@ -207,7 +209,7 @@
 
   const isPItem = () => state.selectedFrame[0].startsWith("P_");
 
-  // P items have no effects, numbers or cost, so their settings are hidden (values are kept).
+  // P items have no effects, numbers, cost or framed style, so their settings are hidden (values are kept).
   function updateItemMode() {
     const pItem = isPItem();
     byId("editorCanvas").classList.toggle("is-p-item", pItem);
@@ -216,6 +218,7 @@
     ["number", "cost"].forEach((name) => {
       document.querySelector(`.tab[data-tab="${name}"]`).hidden = pItem;
     });
+    applyNameStyle();
   }
 
   async function selectFrame(frame, background, button) {
@@ -247,6 +250,7 @@
       context.clearRect(0, 0, 300, 300);
       if (images[index]) context.drawImage(images[index], 2, layout[index], 70, 70);
     }
+    placeLayers();
   }
 
   function addEffect(name) {
@@ -265,29 +269,89 @@
     renderEffects();
   }
 
-  const NAME_FONT = '700 25px "IBM Plex Sans JP", sans-serif';
+  // A named skill card is taller than a plain one, and its parts are smaller and placed differently.
+  // Measured against in-game cards: each layer is drawn at [scale, x, y].
+  const NAMED_CARD = {
+    height: 394,
+    plusRight: 305, // the plus sticks out of the card
+    statusNumber: { x: 9, width: 9 }, // replaces the values of NUMBER_STYLES.status
+    // Extra distance between the icons, per number of effects. The top icon reaches about 20%
+    // into the second row of numbers; its place is the same when that row is off.
+    effectSpread: { 4: 14.5, 5: 9.8 },
+    font: '500 31px "IBM Plex Sans JP", sans-serif', color: "#2f2f2f", baseline: 374,
+    layers: {
+      Background: [1.022, -3.3, 16.4], CardArea: [1.022, -3.3, 16.4],
+      Genki: [0.765, 68.6, 0.1], GenkiText: [0.72, 78.7, 5.7],
+      Shouhi: [0.765, 69.9, 113.7], ShouhiText: [0.79, 64.3, 106.7], Plus: [0.706, 95.3, 153.8],
+      StatusText: [0.863, 1, 4.2],
+      ...Object.fromEntries([1, 2, 3, 4, 5].map((n) => [`Effect${n}`, [0.885, -3, 73]])),
+    },
+  };
+  // The plain style: the card keeps its shape and gets a name band below.
+  const NAME_BAND = { height: 340, font: '700 25px "IBM Plex Sans JP", sans-serif', color: "#444e62", baseline: 330 };
+  // "none", "band" or "card". There is no framed style for P items, so they use the band.
+  function nameStyle() {
+    const { value } = document.querySelector('[name="name-style"]:checked');
+    return value === "card" && isPItem() ? "band" : value;
+  }
+
+  // [scale, x, y] of a layer on a named card. Four or more effects use the extra height of the card.
+  function namedLayer(id) {
+    const [scale, x, y] = NAMED_CARD.layers[id] || [1, 0, 0];
+    if (!id.startsWith("Effect")) return [scale, x, y];
+    const spread = NAMED_CARD.effectSpread[state.effects.length] || 0;
+    return [scale, x, y - spread * (Number(id.slice(-1)) - 1)];
+  }
+
+  function placeLayers() {
+    const framed = nameStyle() === "card";
+    Object.keys(NAMED_CARD.layers).forEach((id) => {
+      const [scale, x, y] = namedLayer(id);
+      byId(id).style.transform = framed ? `matrix(${scale}, 0, 0, ${scale}, ${x}, ${y})` : "";
+    });
+  }
+
+  // Lays out the preview for the chosen name style. renderName() draws the name itself.
+  function applyNameStyle() {
+    const style = nameStyle();
+    const stack = byId("editorCanvas");
+    stack.classList.toggle("has-name", style !== "none");
+    stack.classList.toggle("is-named-card", style === "card");
+    placeLayers();
+    byId("lessonSection").hidden = style === "none" || isPItem();
+    byId("lessonHint").hidden = style !== "card";
+    updateLessonButtons();
+    renderStatus();
+  }
 
   // Japanese web fonts load per character range, so the name is drawn again once its characters arrive.
   async function renderName() {
-    drawName();
-    if (!byId("name-switch").checked) return;
-    await document.fonts.load(NAME_FONT, byId("nametext").value).catch(console.warn);
-    drawName();
+    renderDescHeading();
+    const style = nameStyle();
+    if (style === "none") return;
+    const frame = state.selectedFrame[0];
+    const isCurrent = () => state.selectedFrame[0] === frame && nameStyle() === style;
+    const frameImage = style === "card" ? await loadImage(asset.frame(`named/${frame}`)) : null;
+    if (!isCurrent()) return; // the frame or the style was changed while loading
+    const layout = style === "card" ? NAMED_CARD : NAME_BAND;
+    drawName(layout, frameImage);
+    await document.fonts.load(layout.font, byId("nametext").value).catch(console.warn);
+    if (isCurrent()) drawName(layout, frameImage);
   }
 
-  function drawName() {
+  function drawName(layout, frameImage) {
     const context = canvasContext("NameArea");
-    const enabled = byId("name-switch").checked;
-    byId("editorCanvas").classList.toggle("has-name", enabled);
-    context.clearRect(0, 0, 300, 340);
-    renderDescHeading();
-    if (!enabled) return;
-    context.fillStyle = "#fff";
-    context.fillRect(0, 260, 300, 80);
-    context.fillStyle = "#444e62";
-    context.font = NAME_FONT;
+    context.clearRect(0, 0, 300, NAMED_CARD.height);
+    if (frameImage) {
+      context.drawImage(frameImage, 0, 0, 300, NAMED_CARD.height);
+    } else {
+      context.fillStyle = "#fff";
+      context.fillRect(0, 260, 300, 80);
+    }
+    context.fillStyle = layout.color;
+    context.font = layout.font;
     context.textAlign = "center";
-    context.fillText(withPlus(byId("nametext").value), 150, 330, 274);
+    context.fillText(withPlus(byId("nametext").value), 150, layout.baseline, 274);
   }
 
   const withPlus = (name) => `${name}${byId("plus-switch").checked ? "+" : ""}`;
@@ -332,25 +396,128 @@
     { switchId: "status2-switch", areaId: "statusArea2", valueId: "ipt-status2", multId: "ipt-mult2" },
   ];
 
+  // Named cards can show the lesson of the status number by its colour. Framed ones can add an icon before it.
+  // SP numbers have a gradient and no icon. The second row never has an icon.
+  const LESSONS = {
+    Vocal: { label: "ボーカル", color: "#ff0085", ring: "#ffc2e0" },
+    Dance: { label: "ダンス", color: "#1a84f0", ring: "#cddcfb" },
+    Visual: { label: "ビジュアル", color: "#ffa604", ring: "#ffe5b3" },
+    SP: { label: "SP", gradient: ["#74a9f4", "#b29df5", "#e66cf5"] },
+  };
+  // Measured against in-game cards, in StatusText coordinates. The number moves to numberX.
+  const LESSON_ICON = { x: 45.9, y: 40.3, radius: 36.4, ringRadius: 38.7, size: 77.4, numberX: 80 };
+  const lessonIcons = {};
+
+  function renderLessonButtons() {
+    byId("lessonButtons").innerHTML = Object.entries(LESSONS)
+      .map(([name, { label, color = "" }]) => `
+          <button class="lesson-button" type="button" data-lesson="${name}" title="${label}" aria-pressed="false"${color && ` style="--lesson: ${color}"`}>
+            <img src="${asset.lesson(name)}" alt="${label}">
+          </button>`)
+      .join("") + `
+          <button id="lessonClear" class="lesson-clear" type="button" title="解除" aria-label="レッスンを解除" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>
+          </button>`;
+    Object.keys(LESSONS).forEach(async (name) => {
+      lessonIcons[name] = await loadImage(asset.lesson(name));
+      if (state.lesson === name) renderStatus();
+    });
+  }
+
+  // SP has no icon, and neither do cards with the name band.
+  const canShowLessonIcon = (lesson, style) => style === "card" && !LESSONS[lesson].gradient;
+
+  // Each press of the same button goes: with the icon, without it, cleared. Without an icon it only goes on and off.
+  function selectLesson(name) {
+    if (state.lesson !== name) {
+      state.lesson = name;
+      state.lessonIcon = true;
+    } else if (state.lessonIcon && canShowLessonIcon(name, nameStyle())) {
+      state.lessonIcon = false;
+    } else {
+      state.lesson = null;
+    }
+    if (state.lesson) byId("status-switch").checked = true; // the lesson colours this number
+    updateLessonButtons();
+    renderStatus();
+  }
+
+  function updateLessonButtons() {
+    document.querySelectorAll(".lesson-button").forEach((button) => {
+      const active = button.dataset.lesson === state.lesson;
+      button.classList.toggle("is-active", active);
+      button.classList.toggle("is-plain", active && !state.lessonIcon && canShowLessonIcon(state.lesson, nameStyle()));
+      button.setAttribute("aria-pressed", String(active));
+    });
+    byId("lessonClear").disabled = !state.lesson;
+  }
+
+  function clearLesson() {
+    state.lesson = null;
+    updateLessonButtons();
+    renderStatus();
+  }
+
   function renderStatus() {
-    const context = canvasContext("StatusText");
-    // The StatusText canvas is wider than the card so long numbers can overflow to the right.
-    context.clearRect(0, 0, byId("StatusText").width, 300);
-    state.statusRight = 0;
     // Status 2 (the second row) is only available while status 1 is on.
-    const firstOn = byId("status-switch").checked;
-    byId("status2Group").hidden = !firstOn;
+    byId("status2Group").hidden = !byId("status-switch").checked;
     STATUS_ROWS.forEach((row, index) => {
-      const enabled = byId(row.switchId).checked && (index === 0 || firstOn);
-      byId(row.areaId).classList.toggle("is-disabled", !enabled);
-      if (!enabled) return;
+      byId(row.areaId).classList.toggle("is-disabled", !isStatusOn(row, index));
+    });
+    drawStatus(byId("StatusText"), nameStyle());
+  }
+
+  const isStatusOn = (row, index) => byId(row.switchId).checked && (index === 0 || byId("status-switch").checked);
+
+  // Draws the status numbers and returns their right edge.
+  function drawStatus(canvas, cardStyle) {
+    const lesson = cardStyle === "none" ? null : state.lesson;
+    const context = canvas.getContext("2d");
+    // The canvas is wider than the card so long numbers can overflow to the right.
+    context.clearRect(0, 0, canvas.width, 300);
+    let edge = 0;
+    STATUS_ROWS.forEach((row, index) => {
+      if (!isStatusOn(row, index)) return;
       const offsetY = index * STATUS_LINE_HEIGHT;
-      const style = { ...NUMBER_STYLES.status, y: NUMBER_STYLES.status.y + offsetY };
+      const style = {
+        ...NUMBER_STYLES.status,
+        ...(cardStyle === "card" && NAMED_CARD.statusNumber),
+        y: NUMBER_STYLES.status.y + offsetY,
+      };
+      if (lesson) {
+        style.fill = lessonFill(context, lesson, style.y);
+        if (index === 0 && state.lessonIcon && canShowLessonIcon(lesson, cardStyle)) {
+          drawLessonIcon(context, lesson);
+          style.x = LESSON_ICON.numberX;
+        }
+      }
       const right = drawNumber(context, byId(row.valueId).value, style);
       const multiplier = Number(byId(row.multId).value);
       const badgeRight = multiplier >= 2 ? drawMultiplier(context, multiplier, right, offsetY) : 0;
-      state.statusRight = Math.max(state.statusRight, right, badgeRight);
+      edge = Math.max(edge, right, badgeRight);
     });
+    return edge;
+  }
+
+  function lessonFill(context, lesson, baseline) {
+    const { color, gradient } = LESSONS[lesson];
+    if (!gradient) return color;
+    const fill = context.createLinearGradient(0, baseline - 57, 0, baseline);
+    gradient.forEach((stop, step) => fill.addColorStop(step / (gradient.length - 1), stop));
+    return fill;
+  }
+
+  function drawLessonIcon(context, lesson) {
+    const { x, y, radius, ringRadius, size } = LESSON_ICON;
+    const { color, ring } = LESSONS[lesson];
+    [[ringRadius, ring], [radius, color]].forEach(([r, fill]) => {
+      context.fillStyle = fill;
+      context.beginPath();
+      context.arc(x, y, r, 0, Math.PI * 2);
+      context.fill();
+    });
+    const icon = lessonIcons[lesson];
+    if (icon) context.drawImage(icon, x - size / 2, y - size / 2, size, size);
   }
 
   async function renderCost() {
@@ -649,19 +816,40 @@
 
   // Composites every layer into one card image.
   function composeCard(allowName) {
-    const hasName = allowName && byId("name-switch").checked;
+    const style = allowName ? nameStyle() : "none";
+    const named = style === "card";
     const target = document.createElement("canvas");
+    // Drawn again because the image may not use the name style of the preview.
+    const statusText = document.createElement("canvas");
+    statusText.width = byId("StatusText").width;
+    statusText.height = 300;
+    const statusRight = drawStatus(statusText, style);
     // Widen the image when the status number overflows the card, as in the game.
-    target.width = isPItem() ? 300 : Math.max(300, Math.ceil(state.statusRight + 2));
-    target.height = hasName ? 340 : 300;
+    const [statusScale, statusX] = named ? NAMED_CARD.layers.StatusText : [1, 0];
+    const plusRight = named && byId("plus-switch").checked ? NAMED_CARD.plusRight : 0;
+    target.width = isPItem() ? 300 : Math.max(300, plusRight, Math.ceil(statusRight * statusScale + statusX + 2));
+    target.height = { none: 300, band: NAME_BAND.height, card: NAMED_CARD.height }[style];
     const context = target.getContext("2d");
+    context.imageSmoothingQuality = "high";
     const layers = [
-      "Background", "CardArea", "Frame", "Effect1", "Effect2", "Effect3",
+      "Background", "CardArea", named ? "NameArea" : "Frame", "Effect1", "Effect2", "Effect3",
       "Effect4", "Effect5", "Plus", "Genki", "GenkiText", "Shouhi",
       "ShouhiText", "StatusText",
     ].filter((id) => !isPItem() || !byId(id).classList.contains("skill-layer"));
-    if (hasName) context.drawImage(byId("NameArea"), 0, 0);
-    layers.forEach((id) => context.drawImage(byId(id), 0, 0));
+    if (style === "band") layers.unshift("NameArea");
+    layers.forEach((id) => {
+      const [scale, x, y] = named ? namedLayer(id) : [1, 0, 0];
+      context.save();
+      if (id === "Background" || id === "CardArea") {
+        // The enlarged art must not stick out at the sides of the card.
+        context.beginPath();
+        context.rect(0, 0, 300, target.height);
+        context.clip();
+      }
+      context.transform(scale, 0, 0, scale, x, y);
+      context.drawImage(id === "StatusText" ? statusText : byId(id), 0, 0);
+      context.restore();
+    });
     return target;
   }
 
@@ -1009,7 +1197,9 @@
     state.selectedCost = costOptions[0][0];
     state.descDraft = "";
     state.resultRows = null;
-    ["name-switch", "plus-switch", "genki-switch", "status-switch", "status2-switch"].forEach((id) => {
+    state.lesson = null;
+    document.querySelector('[name="name-style"][value="none"]').checked = true;
+    ["plus-switch", "genki-switch", "status-switch", "status2-switch"].forEach((id) => {
       byId(id).checked = false;
     });
     ["ipt-genki", "ipt-status", "ipt-mult", "ipt-status2", "ipt-mult2"].forEach((id) => {
@@ -1020,7 +1210,7 @@
     byId("note-check").checked = true;
     byId("resultSection").hidden = true;
     renderDescEditor();
-    renderStatus();
+    updateLessonButtons();
     document.querySelectorAll(".cost-button").forEach((button, index) => {
       button.classList.toggle("is-active", index === 0);
     });
@@ -1056,7 +1246,10 @@
       const button = event.target.closest("[data-number-target]");
       if (!button) return;
       const input = byId(button.dataset.numberTarget);
-      input.value = Number(input.value) + Number(button.dataset.delta);
+      const delta = Number(button.dataset.delta);
+      // Numbers that start at 1 go to 10 or 100 first, not to 11 or 101.
+      const fromStart = input.min === "1" && Number(input.value) === 1 && delta >= 10;
+      input.value = fromStart ? delta : Number(input.value) + delta;
       input.dispatchEvent(new Event("input"));
     });
     byId("cardImageInput").addEventListener("change", (event) => loadUserImage(event.target.files[0]));
@@ -1064,7 +1257,12 @@
     byId("imageReset").addEventListener("click", clearUserImage);
     bindCropEvents();
     byId("effectReset").addEventListener("click", clearEffects);
-    byId("name-switch").addEventListener("change", renderName);
+    byId("nameStyle").addEventListener("change", () => { applyNameStyle(); renderName(); });
+    byId("lessonButtons").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-lesson]");
+      if (button) selectLesson(button.dataset.lesson);
+      else if (event.target.closest("#lessonClear")) clearLesson();
+    });
     byId("nametext").addEventListener("input", renderName);
     byId("plus-switch").addEventListener("change", renderPlus);
     byId("genki-switch").addEventListener("change", renderGenki);
@@ -1118,6 +1316,7 @@
 
   async function initialize() {
     renderSelectors();
+    renderLessonButtons();
     await loadStock();
     renderStock();
     bindEvents();

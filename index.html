@@ -41,10 +41,10 @@
             </div>
             <div class="preview-stage">
               <div id="editorCanvas" class="canvas-stack">
-                <canvas id="NameArea" width="300" height="340"></canvas>
                 <canvas id="Background" width="300" height="300"></canvas>
                 <canvas id="CardArea" width="300" height="300"></canvas>
                 <canvas id="Frame" width="300" height="300"></canvas>
+                <canvas id="NameArea" width="300" height="394"></canvas>
                 <canvas id="Effect1" class="skill-layer" width="300" height="300"></canvas>
                 <canvas id="Effect2" class="skill-layer" width="300" height="300"></canvas>
                 <canvas id="Effect3" class="skill-layer" width="300" height="300"></canvas>
@@ -107,11 +107,20 @@
             <div class="tab-panel" role="tabpanel" data-panel="frame" hidden>
               <div class="label-row">
                 <h2 class="box-label">カード名</h2>
-                <label class="switch"><input id="name-switch" type="checkbox"><span aria-hidden="true"></span><em>表示</em></label>
+                <div id="nameStyle" class="slide-switch" role="radiogroup" aria-label="カード名の表示">
+                  <label><input type="radio" name="name-style" value="none" checked><span>なし</span></label>
+                  <label><input type="radio" name="name-style" value="band"><span>コンパクト</span></label>
+                  <label><input type="radio" name="name-style" value="card"><span>フル</span></label>
+                </div>
               </div>
               <input id="nametext" class="text-input" type="text" maxlength="18" placeholder="カード名を入力">
               <div class="label-row"><h2 class="box-label">フレーム</h2></div>
               <div id="frameGrid" class="frame-grid" aria-label="フレーム一覧"></div>
+              <div id="lessonSection" hidden>
+                <div class="label-row"><h2 class="box-label">レッスン</h2></div>
+                <div id="lessonButtons" class="frame-grid" role="group" aria-label="レッスン一覧"></div>
+                <p id="lessonHint" class="hint-text">タップするたびに、マークあり → マークなし → 解除と切り替わります。</p>
+              </div>
               <div class="label-row"><h2 class="box-label">Pアイテム</h2></div>
               <div id="pItemGrid" class="frame-grid" aria-label="Pアイテム枠一覧"></div>
             </div>
